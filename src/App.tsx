@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
-import { CareerProvider, useCareer } from './store/CareerContext';
+import { StudioProvider, useStudio } from './store/StudioContext';
 import { TopNav } from './components/TopNav';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { StickyNotesPopup } from './components/StickyNotesPopup';
@@ -13,12 +13,15 @@ import { AiProviderModal } from './components/AiProviderModal';
 import { SignInGate } from './components/SignInGate';
 import { WelcomeModal } from './components/WelcomeModal';
 import { WelcomeBanner } from './components/WelcomeBanner';
-import { CareerProfileModule } from './modules/CareerProfileModule';
-import { JobTrackerModule } from './modules/JobTrackerModule';
-import { ResumeBuilderModule } from './modules/ResumeBuilderModule';
-import { CoverLetterModule } from './modules/CoverLetterModule';
-import { ReviewCenterModule } from './modules/ReviewCenterModule';
-import { DocumentManagerModule } from './modules/DocumentManagerModule';
+import { DesignerProfileModule } from './modules/DesignerProfileModule';
+import { DesignProjectsModule } from './modules/DesignProjectsModule';
+import { KnowledgeModule } from './modules/KnowledgeModule';
+import { FoundationModule } from './modules/FoundationModule';
+import { SpecificationsModule } from './modules/SpecificationsModule';
+import { PrototypesModule } from './modules/PrototypesModule';
+import { VerificationModule } from './modules/VerificationModule';
+import { DocumentsModule } from './modules/DocumentsModule';
+import { AiAssistantModule } from './modules/AiAssistantModule';
 import {
   AiConnectivityBannerState,
   AiLiveStreamState,
@@ -29,8 +32,8 @@ import {
   subscribeAiLiveStream,
 } from './services/aiProviderConfig';
 
-const WELCOME_SEEN_KEY = 'career_engine_welcome_seen';
-const WELCOME_BANNER_DISMISSED_KEY = 'career_engine_welcome_banner_dismissed';
+const WELCOME_SEEN_KEY = 'xelime_studio_welcome_seen';
+const WELCOME_BANNER_DISMISSED_KEY = 'xelime_studio_welcome_banner_dismissed';
 
 function loadBannerDismissed(scopeId: string): boolean {
   try {
@@ -40,7 +43,7 @@ function loadBannerDismissed(scopeId: string): boolean {
   }
 }
 
-function CareerEngineShell() {
+function StudioShell() {
   const {
     user,
     isGuest,
@@ -58,12 +61,14 @@ function CareerEngineShell() {
     isFlushingDriveQueue,
     resetWorkspaceData,
     signInWithGoogle,
-  } = useCareer();
+  } = useStudio();
+
   const [dismissedError, setDismissedError] = useState<string | null>(null);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [resetBusy, setResetBusy] = useState(false);
+
   const scopeId = user ? user.uid : 'guest';
   const [welcomeBannerDismissed, setWelcomeBannerDismissed] = useState<boolean>(() =>
     loadBannerDismissed(scopeId)
@@ -78,9 +83,7 @@ function CareerEngineShell() {
   }, [scopeId]);
 
   useEffect(() => {
-    if (!syncError) {
-      setDismissedError(null);
-    }
+    if (!syncError) setDismissedError(null);
   }, [syncError]);
 
   useEffect(() => {
@@ -92,7 +95,6 @@ function CareerEngineShell() {
     };
   }, []);
 
-  // Open Welcome Modal automatically on first visit per authenticated account or guest session
   useEffect(() => {
     if (authLoading) return;
     if (!user && !isGuest) {
@@ -101,9 +103,7 @@ function CareerEngineShell() {
     }
     try {
       const seen = localStorage.getItem(`${WELCOME_SEEN_KEY}_${scopeId}`);
-      if (seen !== 'true') {
-        setWelcomeModalOpen(true);
-      }
+      if (seen !== 'true') setWelcomeModalOpen(true);
     } catch {
       setWelcomeModalOpen(true);
     }
@@ -115,7 +115,7 @@ function CareerEngineShell() {
         localStorage.setItem(`${WELCOME_SEEN_KEY}_${scopeId}`, 'true');
       }
     } catch {
-      // Ignore storage errors
+      // ignore
     }
     setWelcomeModalOpen(false);
   }, [user, isGuest, scopeId]);
@@ -125,7 +125,7 @@ function CareerEngineShell() {
     try {
       sessionStorage.setItem(`${WELCOME_BANNER_DISMISSED_KEY}_${scopeId}`, 'true');
     } catch {
-      // Ignore storage errors
+      // ignore
     }
   }, [scopeId]);
 
@@ -139,7 +139,6 @@ function CareerEngineShell() {
     }
   }, [resetWorkspaceData]);
 
-  // Gate workspace before rendering until Firebase auth resolves and user is either signed in or in Guest mode
   if (authLoading || (!user && !isGuest)) {
     return <SignInGate />;
   }
@@ -147,7 +146,10 @@ function CareerEngineShell() {
   const showSyncError = Boolean(user && syncError && syncError !== dismissedError);
   const showDrivePendingBanner = Boolean(user && pendingDriveExports.length > 0 && !driveConnected);
   const showDriveErrorBanner = Boolean(user && driveError && !showDrivePendingBanner);
-  const isFixedViewportModule = activeModule === 'resumes' || activeModule === 'cover-letters';
+  const isFixedViewportModule =
+    activeModule === 'specifications' ||
+    activeModule === 'foundation' ||
+    activeModule === 'knowledge';
 
   return (
     <div
@@ -157,16 +159,16 @@ function CareerEngineShell() {
     >
       <TopNav
         onOpenAiSettings={() => setAiSettingsOpen(true)}
-        onOpenWelcomeModal={() => setWelcomeModalOpen(true)}
         onOpenResetModal={() => setResetModalOpen(true)}
       />
+
       {!user && isGuest && (
         <div
           role="status"
           className="bg-amber-50/90 border-b border-amber-200 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950 shrink-0"
         >
           <span>
-            <strong>Guest mode:</strong> Your workspace starts blank and stays saved only in this browser unless you sign in to a personal account.
+            <strong>Guest mode:</strong> Documents stay saved locally in this browser unless you sign in with Google.
           </span>
           <button
             type="button"
@@ -177,14 +179,13 @@ function CareerEngineShell() {
           </button>
         </div>
       )}
+
       {showSyncError && syncError && (
         <div
           role="alert"
           className="bg-rose-50 border-b border-rose-200 px-6 py-2 flex items-center justify-between gap-4 text-xs text-rose-800 shrink-0"
         >
-          <span className="truncate">
-            Cloud sync issue: {syncError}
-          </span>
+          <span className="truncate">Cloud sync issue: {syncError}</span>
           <button
             type="button"
             onClick={() => setDismissedError(syncError)}
@@ -194,27 +195,27 @@ function CareerEngineShell() {
           </button>
         </div>
       )}
+
       {showDrivePendingBanner && (
         <div
           role="status"
           className="bg-amber-50 border-b border-amber-200 px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950 shrink-0"
         >
           <span className="truncate">
-            Google Drive permission needed to auto-export {pendingDriveExports.length} pending document
-            {pendingDriveExports.length === 1 ? '' : 's'} into Career Engine DOC.
+            Google Drive permission needed to export {pendingDriveExports.length} pending document
+            {pendingDriveExports.length === 1 ? '' : 's'} into XELIME Specification Studio.
           </span>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              disabled={isFlushingDriveQueue}
-              onClick={() => void connectGoogleDrive()}
-              className="px-3 py-1 rounded bg-amber-900 text-white font-semibold hover:bg-amber-800 disabled:opacity-50 cursor-pointer"
-            >
-              {isFlushingDriveQueue ? 'Uploading...' : 'Connect Google Drive'}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={isFlushingDriveQueue}
+            onClick={() => void connectGoogleDrive()}
+            className="px-3 py-1 rounded bg-amber-900 text-white font-semibold hover:bg-amber-800 disabled:opacity-50 cursor-pointer"
+          >
+            {isFlushingDriveQueue ? 'Uploading...' : 'Connect Google Drive'}
+          </button>
         </div>
       )}
+
       {showDriveErrorBanner && driveError && (
         <div
           role="alert"
@@ -242,6 +243,7 @@ function CareerEngineShell() {
           </div>
         </div>
       )}
+
       {aiErrorBanner && (
         <div
           role="alert"
@@ -254,9 +256,7 @@ function CareerEngineShell() {
                 {aiErrorBanner.title}: {aiErrorBanner.message}
               </div>
               {aiErrorBanner.guidance && (
-                <p className="text-rose-800 leading-relaxed">
-                  {aiErrorBanner.guidance}
-                </p>
+                <p className="text-rose-800 leading-relaxed">{aiErrorBanner.guidance}</p>
               )}
             </div>
           </div>
@@ -264,7 +264,7 @@ function CareerEngineShell() {
             <button
               type="button"
               onClick={() => setAiSettingsOpen(true)}
-              className="px-3 py-1.5 rounded-md bg-rose-900 text-white font-semibold hover:bg-rose-800 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-rose-900 text-white font-semibold hover:bg-rose-800 cursor-pointer"
             >
               Connection Settings
             </button>
@@ -278,6 +278,7 @@ function CareerEngineShell() {
           </div>
         </div>
       )}
+
       {aiLiveStream.active && !aiSettingsOpen && (
         <div
           role="status"
@@ -286,42 +287,44 @@ function CareerEngineShell() {
         >
           <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300 shrink-0" />
           <span className="font-semibold text-white shrink-0">
-            Ollama • {aiLiveStream.model}
+            {aiLiveStream.provider} • {aiLiveStream.model}
           </span>
-          <span className="text-slate-400 shrink-0">
-            {aiLiveStream.taskLabel}
-          </span>
+          <span className="text-slate-400 shrink-0">{aiLiveStream.taskLabel}</span>
           <span className="font-mono text-[11px] text-slate-300 truncate flex-1">
             {aiLiveStream.tokensText ? aiLiveStream.tokensText.slice(-160) : 'Streaming tokens...'}
           </span>
         </div>
       )}
-      {!welcomeBannerDismissed && (
+
+      {!welcomeBannerDismissed &&
+        activeModule !== 'specifications' &&
+        activeModule !== 'foundation' &&
+        activeModule !== 'knowledge' && (
         <WelcomeBanner
           onGoToProfile={() => setActiveModule('profile')}
           onOpenStickyNotes={openStickyNotes}
-          onGoToBuilder={() => setActiveModule('resumes')}
+          onGoToBuilder={() => setActiveModule('specifications')}
           onOpenQuickGuide={() => setWelcomeModalOpen(true)}
           onDismiss={handleDismissBanner}
         />
       )}
+
       <div className={`flex-1 min-h-0 ${isFixedViewportModule ? 'flex flex-col' : ''}`}>
-        {activeModule === 'profile' && <CareerProfileModule />}
-        {activeModule === 'jobs' && <JobTrackerModule />}
-        {activeModule === 'resumes' && <ResumeBuilderModule />}
-        {activeModule === 'cover-letters' && <CoverLetterModule />}
-        {activeModule === 'review' && <ReviewCenterModule />}
-        {activeModule === 'documents' && <DocumentManagerModule />}
+        {activeModule === 'profile' && <DesignerProfileModule />}
+        {activeModule === 'projects' && <DesignProjectsModule />}
+        {activeModule === 'knowledge' && <KnowledgeModule />}
+        {activeModule === 'foundation' && <FoundationModule />}
+        {activeModule === 'specifications' && <SpecificationsModule />}
+        {activeModule === 'prototypes' && <PrototypesModule />}
+        {activeModule === 'verification' && <VerificationModule />}
+        {activeModule === 'documents' && <DocumentsModule />}
+        {activeModule === 'ai_assistant' && <AiAssistantModule />}
       </div>
+
       <StickyNotesPopup />
-      <AiProviderModal
-        isOpen={aiSettingsOpen}
-        onClose={() => setAiSettingsOpen(false)}
-      />
-      <WelcomeModal
-        isOpen={welcomeModalOpen}
-        onClose={handleCloseWelcomeModal}
-      />
+      <AiProviderModal isOpen={aiSettingsOpen} onClose={() => setAiSettingsOpen(false)} />
+      <WelcomeModal isOpen={welcomeModalOpen} onClose={handleCloseWelcomeModal} />
+
       {resetModalOpen && (
         <div
           role="dialog"
@@ -332,12 +335,10 @@ function CareerEngineShell() {
           <div className="bg-white border border-slate-200 rounded-xl shadow-xl max-w-md w-full p-5 space-y-4">
             <div className="space-y-1.5">
               <h2 id="reset-workspace-title" className="text-sm font-semibold text-slate-900">
-                Reset Workspace Data?
+                Reset Studio Workspace?
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed">
-                {user
-                  ? 'This will clear your saved Career Profile, jobs, resumes, cover letters, research, reviews, and sticky notes from this browser and your cloud account so you can start completely empty.'
-                  : 'This will clear all local Guest Career Profile entries, jobs, resumes, cover letters, research, reviews, and sticky notes stored in this browser.'}
+                This will clear your Designer Profile, Design Projects, Specifications, Design Briefs, Prototypes, Reviews, and Notes so you can start completely fresh.
               </p>
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -368,9 +369,9 @@ function CareerEngineShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <CareerProvider>
-        <CareerEngineShell />
-      </CareerProvider>
+      <StudioProvider>
+        <StudioShell />
+      </StudioProvider>
     </ErrorBoundary>
   );
 }

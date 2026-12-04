@@ -1,0 +1,323 @@
+﻿PART I — SELF-COVER / TITLE PAGE (MIL-STD-361-1 FORMAT)
+DOCUMENT CONTROL ITEM
+	ENTRY FIELD
+	Measurement Sensitivity
+	NOT MEASUREMENT SENSITIVE (or METRIC / INCH-POUND)
+	Document Identifier
+	MIL-DTL-XXXXX / MIL-PRF-XXXXX / MIL-STD-XXXXX
+	Effective Date
+	Date
+	Superseding Notice
+	SUPERSEDING MIL-XXX-XXXXX(XX), dated Date (See 6.5)
+	MILITARY SPECIFICATION
+SYSTEM, SUBSYSTEM, OR COMPONENT NAME:
+GENERAL REQUIREMENTS, DESIGN, AND PERFORMANCE SPECIFICATION
+Issuing Authority:
+DEPARTMENT OF DEFENSE — UNITED STATES OF AMERICA
+(Insert Agency / Command Seal or Emblem here)
+
+
+PROGRAM & DISTRIBUTION METADATA
+	RECORD / STATEMENT
+	AMSC Number
+	AMSC N/A (or AMSC XXXXX)
+	FSC / Area Code
+	AREA XXXX / FSC XXXX
+	Distribution Statement
+	DISTRIBUTION STATEMENT A. Approved for public release; distribution is unlimited.
+	PART II — NOTICE OF REVISION & PAGE CONTROL SHEET (MIL-STD-1519 NOTICE FORMAT)
+FIELD DESIGNATION
+	APPLICABLE SPECIFICATION DETAIL
+	Document Number
+	MIL-XXX-XXXXX (Person)
+	Notice Number
+	NOTICE 1
+	Notice Date
+	Date
+	Title
+	MILITARY SPECIFICATION — SYSTEM, SUBSYSTEM, OR COMPONENT NAME
+	
+
+TO ALL HOLDERS OF MIL-XXX-XXXXX:
+
+
+1. PEN AND INK CHANGE: Record any immediate manual text or classification substitutions required on existing copies (e.g., on self-cover, change "MILITARY SPECIFICATION" to "MILITARY STANDARD").
+2. REVISED AND SUPERSEDED PAGES: The following pages of MIL-XXX-XXXXX have been revised and supersede the pages listed below:
+
+
+NEW PAGE
+	DATE
+	SUPERSEDED PAGE
+	DATE
+	Self-cover
+	Date
+	(REPRINTED WITHOUT CHANGE)
+	—
+	ii (Contents)
+	Date
+	ii
+	Date
+	1
+	Date
+	1
+	Date
+	2
+	Date
+	2
+	Date
+	3
+	Date
+	(NEW PAGE)
+	—
+	
+
+3. RETENTION INSTRUCTION: Retain this notice and insert immediately before the Table of Contents.
+4. VERIFICATION CLAUSE: Holders of MIL-XXX-XXXXX will verify that the pen-and-ink changes and the page changes and additions indicated above have been entered. This notice page will be retained as a check sheet until the specification is completely revised or canceled.
+
+
+ROLE / METRIC
+	RESPONSIBLE AGENCY / IDENTIFIER
+	Custodian
+	Army - XX / Navy - XX / Air Force - XX
+	Preparing Activity
+	Army - XX / Navy - XX / Air Force - XX
+	Review Activities
+	DLA - XX / OSD - XX
+	Project Number
+	XXXX-XXXX
+	FSC
+	XXXX
+	PART III — SPECIFICATION BODY (MIL-STD-961E STANDARD 6-SECTION STRUCTURE)
+1. SCOPE
+1.1 Scope. This specification establishes the performance, design, material, manufacturing, and verification requirements for [Item / System Name], hereinafter referred to as the [Component / Assembly].
+
+
+1.2 Classification. The [Component / Assembly] shall be furnished in the following types, classes, grades, and dash sizes as specified (see 6.2):
+
+
+* Type I: Standard Service Configuration
+* Type II: Severe Environment / High-Load Configuration
+* Class A: Corrosion-Resistant Steel (CRES)
+* Class B: Anodized Aluminum Alloy
+2. APPLICABLE DOCUMENTS
+2.1 General. The documents listed in this section are specified in Sections 3, 4, or 5 of this specification. This section does not include documents cited in other sections of this specification or recommended for additional information or as examples.
+
+
+2.2 Government documents.
+
+
+2.2.1 Specifications, standards, and handbooks. The following specifications, standards, and handbooks form a part of this document to the extent specified herein. Unless otherwise specified, the issues of these documents are those cited in the solicitation or contract.
+
+
+* FEDERAL SPECIFICATIONS:
+   * QQ-P-416 — Plating, Cadmium (Electrodeposited)
+   * QQ-P-35 — Passivation Treatments for Corrosion-Resistant Steel
+* DEPARTMENT OF DEFENSE SPECIFICATIONS:
+   * MIL-PRF-XXXXX — Parent System Performance Specification
+   * MIL-L-46010 — Lubricant, Solid Film, Heat Cured
+* DEPARTMENT OF DEFENSE STANDARDS:
+   * MIL-STD-130 — Identification Marking of U.S. Military Property
+   * MIL-STD-810 — Environmental Engineering Considerations and Laboratory Tests
+   * MIL-STD-961 — Defense and Program-Unique Specifications Format and Content
+
+
+2.2.2 Other Government documents, drawings, and publications. The following other Government documents, drawings, and publications form a part of this document to the extent specified herein. Unless otherwise specified, the issues are those cited in the solicitation:
+
+
+* Technical Manuals (TMs), Interface Control Documents (ICDs), and Engineering Drawings as designated.
+
+
+2.3 Non-Government publications. The following documents form a part of this document to the extent specified herein:
+
+
+* SAE INTERNATIONAL:
+   * SAE AMS-QQ-S-763 — Steel Bars, Wire, Shapes, and Forgings, Corrosion Resistant
+   * SAE AS9100 — Quality Management Systems - Requirements for Aviation, Space, and Defense Organizations
+* ASTM INTERNATIONAL:
+   * ASTM E8 / E8M — Standard Test Methods for Tension Testing of Metallic Materials
+
+
+2.4 Order of precedence. Unless otherwise noted herein or in the contract, in the event of a conflict between the text of this document and the references cited herein, the text of this document takes precedence. Nothing in this document, however, supersedes applicable laws and regulations unless a specific exemption has been obtained.
+3. REQUIREMENTS
+3.1 First article / Qualification. When specified (see 6.2), a sample shall be subjected to first article inspection in accordance with 4.2.
+
+
+3.2 Materials. Materials shall be as specified herein and in Table I. All materials shall be free from defects, seams, laps, cracks, or inclusions that adversely affect performance or service life.
+
+
+3.3 Design and construction. The item shall conform to the dimensions, tolerances, and geometric configurations shown on Figure 1 / Specification Sheet MSXXXXX.
+
+
+3.4 Performance characteristics.
+
+
+* 3.4.1 Operating temperature range: -65°F to +275°F (-54°C to +135°C).
+* 3.4.2 Structural / Mechanical load: Shall withstand [X,XXX] lbf ultimate tensile / shear load without permanent deformation.
+* 3.4.3 Environmental resistance: Shall withstand salt fog, humidity, vibration, and thermal shock per MIL-STD-810 without degradation.
+
+
+3.5 Dimensions and tolerances. Dimensions and tolerances shall be in inches (or millimeters) unless otherwise specified. Break sharp edges and remove all burrs (0.005 to 0.015 inch max).
+
+
+3.6 Finish and protective coatings. Surfaces shall be finished in accordance with Table II (e.g., Cadmium plate per QQ-P-416, Type II, Class 2, or Passivate per QQ-P-35).
+
+
+3.7 Identification and marking. Each unit shall be permanently and legibly marked in accordance with MIL-STD-130 with the Part or Identifying Number (PIN), CAGE code, and lot/serial number.
+
+
+3.8 Workmanship. Items shall be manufactured and processed in a thorough, workmanlike manner free of burrs, tool marks, nicks, corrosion, or foreign matter.
+4. VERIFICATION
+4.1 Classification of inspections. The inspection requirements specified herein are classified as follows:
+
+
+* a. First article inspection (see 4.2)
+* b. Conformance inspection (see 4.3)
+
+
+4.2 First article inspection. First article inspection shall consist of all examinations and tests specified in Table III.
+
+
+4.3 Conformance inspection. Conformance inspection shall consist of Group A (visual and dimensional examination) and Group B (destructive/non-destructive sampling tests).
+TABLE III. REQUIREMENT VERIFICATION MATRIX
+REQUIREMENT PARAGRAPH
+	TITLE
+	VERIFICATION METHOD
+	TEST / INSPECTION PARAGRAPH
+	3.2
+	Materials
+	Analysis / Certification
+	4.4.1
+	3.3
+	Design & Construction
+	Examination
+	4.4.2
+	3.4
+	Performance Characteristics
+	Test
+	4.4.3
+	3.5
+	Dimensions & Tolerances
+	Examination
+	4.4.4
+	3.6
+	Finish & Coatings
+	Inspection / Test
+	4.4.5
+	3.7
+	Identification & Marking
+	Examination
+	4.4.6
+	5. PACKAGING
+5.1 Packaging. For acquisition purposes, the packaging requirements shall be as specified in the contract or order (see 6.2). When actual packaging of material is to be performed by DoD or in-house contractor personnel, these personnel need to contact the responsible packaging activity to ascertain packaging requirements.
+6. NOTES
+6.1 Intended use. The [Item / System Name] covered by this specification is intended for use in [Airframe / Ground Vehicle / Electronic / Maritime Subsystem Applications].
+
+
+6.2 Acquisition requirements. Acquisition documents should specify the following:
+
+
+* a. Title, number, and date of this specification.
+* b. Part or Identifying Number (PIN) and dash size required (see 1.2 and 6.3).
+* c. Whether first article inspection is required (see 3.1).
+* d. Packaging requirements (see 5.1).
+
+
+6.3 Part or identifying number (PIN) breakdown. The PIN to be used for items acquired to this specification is created as follows:
+
+
+* Format: MSXXXXX + [Finish Code] + [Dash No.] + - + [Length Code] + [Lubrication Suffix]
+* Example: MS20253 P 3 - 025 L
+   * MS20253 — Basic Specification Sheet Number
+   * P — Finish Code (P = Cadmium Plated; - = Passivated)
+   * 3 — Diameter Dash Number (see Table I)
+   * -025 — Length in hundredths of an inch (0.25 in.)
+   * L — Lubrication Suffix (L = Solid Film Lubricant; omit if unlubricated)
+
+
+6.4 Subject term (key word) listing. Fastener, Pin, Hinge, Corrosion-Resistant Steel, Structural Hardware, Dash Number.
+
+
+6.5 Superseding data. This specification supersedes [Previous Document ID], dated Date.
+
+
+6.6 Changes from previous issue. Marginal notations are not used in this revision to identify changes with respect to the previous issue due to the extent of the changes.
+PART IV — SPECIFICATION SHEET & ENGINEERING DRAWING BLOCK (DD FORM 672 / MS-SERIES FORMAT)
+COMPLIANCE / SYSTEM
+	REFERENCE VALUE
+	Approval
+	Form Approved — OMB No. 0704-0188
+	Measurement Unit
+	INCH-POUND (or METRIC)
+	
+
+PROCUREMENT CLAUSE:
+THE REQUIREMENTS FOR ACQUIRING THE PRODUCT DESCRIBED HEREIN SHALL CONSIST OF THIS SPECIFICATION SHEET AND THE ISSUE OF THE GOVERNING SPECIFICATION LISTED IN THAT ISSUE OF THE ASSIST / DODISS CITED IN THE SOLICITATION.
+
+
+ENGINEERING DRAWING FRAME:
+[INSERT ORTHOGRAPHIC ENGINEERING DRAWING / CAD SCHEMATIC HERE — FRONT, SIDE, AND DETAIL VIEWS WITH CRITICAL DATUMS, CHAMFERS, AND TOLERANCE CALLOUTS]
+TABLE I. DASH NUMBER DIMENSIONS
+DASH NO.
+	1
+	2
+	3
+	4
+	5
+	ØD (+0.000 / -0.001 in.)
+	.062
+	.093
+	.125
+	.156
+	.188
+	MIN. SHEAR LOAD (LBF)
+	180
+	400
+	725
+	1,130
+	1,630
+	WEIGHT / 100 PCS (LB)
+	0.08
+	0.19
+	0.35
+	0.55
+	0.80
+	SHEET REQUIREMENTS:
+1. MATERIAL: Corrosion-resistant steel per QQ-S-763, Form 1, Condition A, straightened and cut to length; Composition FS 302, FS 304, or FS 316.
+2. FINISH: Cadmium plate per QQ-P-416, Type II, Class 2, or passivate per QQ-P-35.
+3. LUBRICATION: When specified, apply solid film lubricant per MIL-L-46010.
+ENGINEERING NOTES:
+1. Dimensions are in inches unless otherwise specified.
+2. Remove all burrs and sharp edges (0.005–0.015 in.).
+3. (R) Denotes change from previous revision.
+4. Interchangeability relationship: Universal and later parts of like dash numbers are universally, functionally, and dimensionally interchangeable.
+5. For design feature purposes, this standard takes precedence over procurement documents referenced herein.
+6. Referenced documents shall be of the issue in effect on date of invitations for bid.
+DD FORM 672 TITLE BLOCK
+ATTRIBUTE
+	DESIGNATION / VALUE
+	PREPARING ACTIVITY
+	Place (e.g., Air Force - 11)
+	CUSTODIAN
+	Army - XX / Navy - XX / Air Force - XX
+	REVIEW ACTIVITIES
+	Service / Agency Codes
+	USER ACTIVITIES
+	Service / Agency Codes
+	PROJECT NUMBER
+	XXXX-XXXX
+	DOCUMENT TYPE
+	MILITARY SPECIFICATION SHEET
+	TITLE
+	PIN, HINGE (OR SPECIFIED COMPONENT NAME)
+	SPECIFICATION SHEET NUMBER
+	MSXXXXX X
+	SUPERSEDING
+	MSXXXXX X, dated Date
+	EFFECTIVE DATE
+	Date
+	FSC
+	5315
+	DISTRIBUTION STATEMENT
+	DISTRIBUTION STATEMENT A: Approved for public release; distribution is unlimited.
+	SHEET COUNT
+	Page 1 of 1 (DD Form 672)

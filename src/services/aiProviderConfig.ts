@@ -30,7 +30,7 @@ export interface AiLiveStreamState {
   usedFallback: boolean;
 }
 
-export const AI_PROVIDER_STORAGE_KEY = 'career_engine_ai_provider_v1';
+export const AI_PROVIDER_STORAGE_KEY = 'xelime_studio_ai_provider_v1';
 export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
 export const DEFAULT_OLLAMA_BASE_URL = 'http://localhost:11434';
 

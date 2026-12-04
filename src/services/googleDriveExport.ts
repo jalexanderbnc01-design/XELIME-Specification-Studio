@@ -1,19 +1,18 @@
 import {
-  CompanyResearch,
-  CoverLetterDocument,
+  DesignBriefDocument,
+  DesignProject,
   DriveExportFormat,
-  JobApplication,
-  ResumeDocument,
-} from '../types/career';
-import { buildCoverLetterDocxBlob, buildCoverLetterPdfBlob } from './coverLetterExport';
+  SpecificationDocument,
+} from '../types/spec';
+import { sanitizeFilename } from './exportHelpers';
 import {
-  buildCompanyReportPdfBlob,
-  buildCompanyReportTextBlob,
-  sanitizeFilename,
-} from './exportHelpers';
-import { buildResumeDocxBlob, buildResumePdfBlob } from './resumeExport';
+  buildDesignBriefDocxBlob,
+  buildDesignBriefPdfBlob,
+  buildSpecificationDocxBlob,
+  buildSpecificationPdfBlob,
+} from './specExport';
 
-export const CAREER_ENGINE_DRIVE_FOLDER_NAME = 'Career Engine DOC';
+export const STUDIO_DRIVE_FOLDER_NAME = 'XELIME Specification Studio';
 
 const DRIVE_FILES_ENDPOINT = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD_ENDPOINT = 'https://www.googleapis.com/upload/drive/v3/files';
@@ -22,7 +21,6 @@ const GOOGLE_DOC_MIME_TYPE = 'application/vnd.google-apps.document';
 const PDF_MIME_TYPE = 'application/pdf';
 const DOCX_MIME_TYPE =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-const TEXT_MIME_TYPE = 'text/plain; charset=utf-8';
 
 export class DriveAuthExpiredError extends Error {
   status: number;
@@ -64,11 +62,9 @@ export function escapeDriveQueryLiteral(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
-export function buildDriveJobSubfolderName(job?: JobApplication): string | undefined {
-  if (!job) return undefined;
-  const company = job.company.trim();
-  const title = job.jobTitle.trim();
-  const raw = [company, title].filter(Boolean).join(' - ');
+export function buildDriveProjectSubfolderName(project?: DesignProject): string | undefined {
+  if (!project) return undefined;
+  const raw = [project.projectId, project.projectName].filter(Boolean).join(' - ');
   if (!raw) return undefined;
   return raw.replace(/[<>:"/\\|?*]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 }
@@ -76,21 +72,13 @@ export function buildDriveJobSubfolderName(job?: JobApplication): string | undef
 export function buildDriveExportFilename(params: {
   title: string;
   fallback: string;
-  version?: number;
+  revision?: string;
   format: DriveExportFormat;
-  isResearch?: boolean;
 }): string {
   const base = sanitizeFilename(params.title, params.fallback);
-  const versionSuffix =
-    typeof params.version === 'number' && params.version > 0 ? `_v${params.version}` : '';
-  const stem = `${base}${versionSuffix}`;
-
-  if (params.format === 'google_doc') {
-    return stem;
-  }
-  if (params.isResearch) {
-    return params.format === 'pdf' ? `${stem}.pdf` : `${stem}.txt`;
-  }
+  const revSuffix = params.revision?.trim() ? `_Rev${sanitizeFilename(params.revision, 'A')}` : '';
+  const stem = `${base}${revSuffix}`;
+  if (params.format === 'google_doc') return stem;
   return params.format === 'pdf' ? `${stem}.pdf` : `${stem}.docx`;
 }
 
@@ -100,9 +88,7 @@ async function parseDriveErrorMessage(res: Response): Promise<string> {
     if (!text) return `Google Drive request failed (HTTP ${res.status}).`;
     try {
       const json = JSON.parse(text) as { error?: { message?: string } };
-      if (json?.error?.message) {
-        return json.error.message;
-      }
+      if (json?.error?.message) return json.error.message;
     } catch {
       // Plain text error
     }
@@ -150,9 +136,7 @@ export async function findOrCreateDriveFolder(
 
   const listRes = await fetch(searchUrl, {
     method: 'GET',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
   await assertDriveOk(listRes);
 
@@ -173,9 +157,7 @@ export async function findOrCreateDriveFolder(
     name: folderName,
     mimeType: FOLDER_MIME_TYPE,
   };
-  if (parentId) {
-    createPayload.parents = [parentId];
-  }
+  if (parentId) createPayload.parents = [parentId];
 
   const createRes = await fetch(`${DRIVE_FILES_ENDPOINT}?fields=id,name,webViewLink`, {
     method: 'POST',
@@ -204,18 +186,12 @@ export async function findOrCreateDriveFolder(
   };
 }
 
-export async function findOrCreateCareerEngineFolder(
-  accessToken: string
-): Promise<DriveFolderRef> {
-  return findOrCreateDriveFolder(accessToken, CAREER_ENGINE_DRIVE_FOLDER_NAME);
-}
-
 function buildMultipartBody(params: {
   metadata: Record<string, unknown>;
   blob: Blob;
   sourceMimeType: string;
 }): { body: Blob; contentType: string } {
-  const boundary = `ce_drive_${crypto.randomUUID().replace(/-/g, '')}`;
+  const boundary = `xelime_drive_${crypto.randomUUID().replace(/-/g, '')}`;
   const preamble =
     `--${boundary}\r\n` +
     `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
@@ -241,7 +217,10 @@ export async function uploadDocumentToDrive(params: {
   subfolderName?: string;
   existingFileIdToReplace?: string;
 }): Promise<DriveUploadResult> {
-  const rootFolder = await findOrCreateCareerEngineFolder(params.accessToken);
+  const rootFolder = await findOrCreateDriveFolder(
+    params.accessToken,
+    STUDIO_DRIVE_FOLDER_NAME
+  );
   let targetFolder = rootFolder;
 
   if (params.subfolderName && params.subfolderName.trim()) {
@@ -253,15 +232,9 @@ export async function uploadDocumentToDrive(params: {
   }
 
   const isReplacing = Boolean(params.existingFileIdToReplace);
-  const metadata: Record<string, unknown> = {
-    name: params.filename,
-  };
-  if (!isReplacing) {
-    metadata.parents = [targetFolder.id];
-  }
-  if (params.targetMimeType) {
-    metadata.mimeType = params.targetMimeType;
-  }
+  const metadata: Record<string, unknown> = { name: params.filename };
+  if (!isReplacing) metadata.parents = [targetFolder.id];
+  if (params.targetMimeType) metadata.mimeType = params.targetMimeType;
 
   const { body, contentType } = buildMultipartBody({
     metadata,
@@ -297,35 +270,39 @@ export async function uploadDocumentToDrive(params: {
   return {
     fileId: uploaded.id,
     fileName: uploaded.name || params.filename,
-    webViewLink: uploaded.webViewLink || `https://drive.google.com/file/d/${uploaded.id}/view`,
+    webViewLink:
+      uploaded.webViewLink || `https://drive.google.com/file/d/${uploaded.id}/view`,
     folderId: rootFolder.id,
-    folderName: targetFolder.id === rootFolder.id ? rootFolder.name : `${rootFolder.name} / ${targetFolder.name}`,
+    folderName:
+      targetFolder.id === rootFolder.id
+        ? rootFolder.name
+        : `${rootFolder.name} / ${targetFolder.name}`,
     folderWebViewLink: rootFolder.webViewLink,
     exportedAt: new Date().toISOString(),
   };
 }
 
-export async function exportResumeToGoogleDrive(params: {
+export async function exportSpecificationToGoogleDrive(params: {
   accessToken: string;
-  resume: ResumeDocument;
+  spec: SpecificationDocument;
   format: DriveExportFormat;
-  linkedJob?: JobApplication;
-  organizeByJobFolder?: boolean;
+  linkedProject?: DesignProject;
+  organizeByProjectFolder?: boolean;
   existingFileIdToReplace?: string;
 }): Promise<DriveUploadResult> {
   const filename = buildDriveExportFilename({
-    title: params.resume.name,
-    fallback: 'Resume',
-    version: params.resume.version,
+    title: `${params.spec.identity.documentId || 'SPEC'}_${params.spec.name}`,
+    fallback: 'Specification',
+    revision: params.spec.identity.documentRevision,
     format: params.format,
   });
 
-  const subfolderName = params.organizeByJobFolder
-    ? buildDriveJobSubfolderName(params.linkedJob)
+  const subfolderName = params.organizeByProjectFolder
+    ? buildDriveProjectSubfolderName(params.linkedProject)
     : undefined;
 
   if (params.format === 'pdf') {
-    const blob = buildResumePdfBlob(params.resume);
+    const blob = buildSpecificationPdfBlob(params.spec);
     return uploadDocumentToDrive({
       accessToken: params.accessToken,
       blob,
@@ -336,7 +313,7 @@ export async function exportResumeToGoogleDrive(params: {
     });
   }
 
-  const docxBlob = await buildResumeDocxBlob(params.resume);
+  const docxBlob = await buildSpecificationDocxBlob(params.spec);
   return uploadDocumentToDrive({
     accessToken: params.accessToken,
     blob: docxBlob,
@@ -348,27 +325,27 @@ export async function exportResumeToGoogleDrive(params: {
   });
 }
 
-export async function exportCoverLetterToGoogleDrive(params: {
+export async function exportDesignBriefToGoogleDrive(params: {
   accessToken: string;
-  letter: CoverLetterDocument;
+  brief: DesignBriefDocument;
   format: DriveExportFormat;
-  linkedJob?: JobApplication;
-  organizeByJobFolder?: boolean;
+  linkedProject?: DesignProject;
+  organizeByProjectFolder?: boolean;
   existingFileIdToReplace?: string;
 }): Promise<DriveUploadResult> {
   const filename = buildDriveExportFilename({
-    title: params.letter.title,
-    fallback: 'Cover_Letter',
-    version: params.letter.version,
+    title: `${params.brief.documentId || 'BRIEF'}_${params.brief.title}`,
+    fallback: 'Design_Brief',
+    revision: params.brief.revision,
     format: params.format,
   });
 
-  const subfolderName = params.organizeByJobFolder
-    ? buildDriveJobSubfolderName(params.linkedJob)
+  const subfolderName = params.organizeByProjectFolder
+    ? buildDriveProjectSubfolderName(params.linkedProject)
     : undefined;
 
   if (params.format === 'pdf') {
-    const blob = buildCoverLetterPdfBlob(params.letter);
+    const blob = buildDesignBriefPdfBlob(params.brief);
     return uploadDocumentToDrive({
       accessToken: params.accessToken,
       blob,
@@ -379,55 +356,12 @@ export async function exportCoverLetterToGoogleDrive(params: {
     });
   }
 
-  const docxBlob = await buildCoverLetterDocxBlob(params.letter);
+  const docxBlob = await buildDesignBriefDocxBlob(params.brief);
   return uploadDocumentToDrive({
     accessToken: params.accessToken,
     blob: docxBlob,
     filename,
     sourceMimeType: DOCX_MIME_TYPE,
-    targetMimeType: params.format === 'google_doc' ? GOOGLE_DOC_MIME_TYPE : undefined,
-    subfolderName,
-    existingFileIdToReplace: params.existingFileIdToReplace,
-  });
-}
-
-export async function exportCompanyResearchToGoogleDrive(params: {
-  accessToken: string;
-  research: CompanyResearch;
-  format: DriveExportFormat;
-  linkedJob?: JobApplication;
-  organizeByJobFolder?: boolean;
-  existingFileIdToReplace?: string;
-}): Promise<DriveUploadResult> {
-  const filename = buildDriveExportFilename({
-    title: `${params.research.companyName}_Company_Intelligence`,
-    fallback: 'Company_Intelligence',
-    format: params.format,
-    isResearch: true,
-  });
-
-  const subfolderName = params.organizeByJobFolder
-    ? buildDriveJobSubfolderName(params.linkedJob)
-    : undefined;
-
-  if (params.format === 'pdf') {
-    const pdfBlob = buildCompanyReportPdfBlob(params.research);
-    return uploadDocumentToDrive({
-      accessToken: params.accessToken,
-      blob: pdfBlob,
-      filename,
-      sourceMimeType: PDF_MIME_TYPE,
-      subfolderName,
-      existingFileIdToReplace: params.existingFileIdToReplace,
-    });
-  }
-
-  const textBlob = buildCompanyReportTextBlob(params.research);
-  return uploadDocumentToDrive({
-    accessToken: params.accessToken,
-    blob: textBlob,
-    filename,
-    sourceMimeType: TEXT_MIME_TYPE,
     targetMimeType: params.format === 'google_doc' ? GOOGLE_DOC_MIME_TYPE : undefined,
     subfolderName,
     existingFileIdToReplace: params.existingFileIdToReplace,

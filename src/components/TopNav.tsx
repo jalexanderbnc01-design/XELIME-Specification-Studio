@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  BookOpen,
   Cloud,
   CloudAlert,
   Loader2,
-  LogIn,
-  LogOut,
   RotateCcw,
   SlidersHorizontal,
-  UserX,
 } from 'lucide-react';
-import { AppModule } from '../types/career';
-import { useCareer } from '../store/CareerContext';
+import { AppModule } from '../types/spec';
+import { useStudio } from '../store/StudioContext';
 import {
   AiProviderConfig,
   formatHeaderProviderLabel,
@@ -19,31 +15,31 @@ import {
   subscribeAiProviderConfig,
 } from '../services/aiProviderConfig';
 import { formatFirebaseAuthError } from '../firebase';
-import { CareerEngineIcon } from './CareerEngineIcon';
+import { XelimeStudioIcon } from './XelimeStudioIcon';
 
 const NAV_ITEMS: Array<{ id: AppModule; label: string }> = [
   { id: 'profile', label: 'Profile' },
-  { id: 'jobs', label: 'Jobs' },
-  { id: 'resumes', label: 'Resumes' },
-  { id: 'cover-letters', label: 'Cover Letters' },
-  { id: 'review', label: 'Review' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'knowledge', label: 'Knowledge' },
+  { id: 'foundation', label: 'Foundation' },
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'prototypes', label: 'Prototypes' },
+  { id: 'verification', label: 'Verification' },
   { id: 'documents', label: 'Documents' },
+  { id: 'ai_assistant', label: 'AI Assistant' },
 ];
 
 export function TopNav({
   onOpenAiSettings,
-  onOpenWelcomeModal,
   onOpenResetModal,
 }: {
   onOpenAiSettings: () => void;
-  onOpenWelcomeModal: () => void;
   onOpenResetModal: () => void;
 }) {
   const {
     activeModule,
     setActiveModule,
-    createResume,
-    createCoverLetter,
+    createSpecification,
     user,
     isGuest,
     authLoading,
@@ -54,7 +50,7 @@ export function TopNav({
     openStickyNotes,
     isStickyNotesOpen,
     isStickyNotesMinimized,
-  } = useCareer();
+  } = useStudio();
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [aiConfig, setAiConfig] = useState<AiProviderConfig>(() => getAiProviderConfig());
@@ -63,16 +59,9 @@ export function TopNav({
     return subscribeAiProviderConfig(setAiConfig);
   }, []);
 
-  const handlePrimaryAction = () => {
-    if (activeModule === 'cover-letters') {
-      createCoverLetter({ prefillFromProfile: true });
-    } else if (activeModule === 'jobs') {
-      setActiveModule('jobs');
-      window.dispatchEvent(new CustomEvent('career-engine:new-job'));
-    } else {
-      createResume({ fromProfile: true });
-      setActiveModule('resumes');
-    }
+  const handleNewSpec = () => {
+    createSpecification({ starterTemplate: 'discipline' });
+    setActiveModule('specifications');
   };
 
   const handleGoogleSignIn = async () => {
@@ -82,9 +71,7 @@ export function TopNav({
       await signInWithGoogle();
     } catch (err) {
       const msg = formatFirebaseAuthError(err);
-      if (msg) {
-        setAuthMessage(msg);
-      }
+      if (msg) setAuthMessage(msg);
     } finally {
       setAuthBusy(false);
     }
@@ -102,13 +89,6 @@ export function TopNav({
     }
   };
 
-  const primaryLabel =
-    activeModule === 'cover-letters'
-      ? 'New Cover Letter'
-      : activeModule === 'jobs'
-        ? 'Add Job'
-        : 'New Resume';
-
   const providerDisplay = formatHeaderProviderLabel(aiConfig);
 
   return (
@@ -117,34 +97,37 @@ export function TopNav({
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => setActiveModule('profile')}
+          onClick={() => setActiveModule('specifications')}
           className="inline-flex items-center gap-2 font-ui text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
         >
           <span
             className="w-7 h-7 rounded-lg bg-[#121316] text-white inline-flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
-            <CareerEngineIcon size={15} />
+            <XelimeStudioIcon size={15} />
           </span>
-          <span>Career Doc</span>
+          <span>XELIME — Specification Studio</span>
         </button>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenAiSettings}
-            title={`AI Provider: ${providerDisplay.fullLabel}`}
-            aria-label="AI Provider settings"
-            className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-300 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title={`AI Model: ${providerDisplay.fullLabel}`}
+            aria-label="AI Model settings"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-300 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-            <span className="truncate max-w-[90px] sm:max-w-[130px] hidden sm:inline">{providerDisplay.fullLabel}</span>
+            <span className="truncate max-w-[100px] sm:max-w-[150px] hidden sm:inline">
+              AI Model · {providerDisplay.modelName}
+            </span>
+            <span className="sm:hidden">AI Model</span>
           </button>
 
           <button
             type="button"
             onClick={openStickyNotes}
-            title="Sticky Notes (Alt+S)"
+            title="Notes (Alt+S)"
             aria-pressed={isStickyNotesOpen && !isStickyNotesMinimized}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isStickyNotesOpen && !isStickyNotesMinimized
@@ -161,17 +144,17 @@ export function TopNav({
 
           <button
             type="button"
-            onClick={handlePrimaryAction}
+            onClick={handleNewSpec}
             className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {primaryLabel}
+            + New Spec
           </button>
         </div>
       </div>
 
-      {/* Bottom Row: Navigation Tabs & Secondary Status / Controls */}
+      {/* Bottom Row: 7 Navigation Tabs & Account Status */}
       <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <nav aria-label="Primary" className="flex items-center gap-3 shrink-0 py-0.5">
+        <nav aria-label="Primary" className="flex items-center gap-3.5 shrink-0 py-0.5">
           {NAV_ITEMS.map((item) => {
             const isActive = activeModule === item.id;
             return (
@@ -233,7 +216,7 @@ export function TopNav({
                   <Cloud className="w-3 h-3 text-emerald-600" />
                 )}
               </span>
-              <span className="hidden xl:inline text-slate-700 truncate max-w-[100px]">
+              <span className="hidden xl:inline text-slate-700 truncate max-w-[110px]">
                 {user.email || user.displayName || 'Signed in'}
               </span>
               <button

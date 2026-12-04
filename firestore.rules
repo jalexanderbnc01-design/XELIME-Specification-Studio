@@ -27,272 +27,95 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isValidProfile(data) {
+    function isValidDesignerProfile(data) {
       return data.keys().hasAll([
-        'personal',
-        'summary',
-        'workExperience',
-        'education',
-        'skills',
-        'projects',
+        'organization',
+        'designerName',
+        'department',
+        'defaultMeasurementSystem',
         'updatedAt'
       ]) &&
-      data.personal is map &&
-      data.summary is map &&
-      data.workExperience is list && data.workExperience.size() <= 60 &&
-      data.education is list && data.education.size() <= 30 &&
-      data.skills is map &&
-      data.projects is list && data.projects.size() <= 60 &&
+      data.organization is string && data.organization.size() <= 200 &&
+      data.designerName is string && data.designerName.size() <= 200 &&
+      data.department is string && data.department.size() <= 200 &&
+      data.defaultMeasurementSystem in ['Metric', 'Imperial'] &&
       data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
-      (!('lastImportedAt' in data) || (data.lastImportedAt is string && data.lastImportedAt.size() <= 64));
+      (!('standardsFamiliarity' in data) || (data.standardsFamiliarity is list && data.standardsFamiliarity.size() <= 60)) &&
+      (!('bio' in data) || (data.bio is string && data.bio.size() <= 10000));
     }
 
-    function isValidJob(data, jobId) {
+    function isValidDesignProject(data, projectId) {
       return data.keys().hasAll([
         'id',
+        'projectId',
+        'projectName',
         'status',
-        'createdAt',
-        'updatedAt'
-      ]) &&
-      data.keys().hasOnly([
-        'id',
-        'companyId',
-        'company',
-        'companyWebsite',
-        'jobTitle',
-        'jobLocation',
-        'department',
-        'companyAddress',
-        'hiringManager',
-        'applicationDate',
-        'status',
-        'jobDescription',
-        'sourceUrl',
-        'jobStatus',
-        'selectedTask',
-        'taskStatus',
-        'taskReason',
-        'requiredQualifications',
-        'preferredQualifications',
-        'responsibilities',
-        'technicalRequirements',
-        'applicationNotes',
-        'analysis',
-        'noteCategory',
-        'noteTheme',
-        'noteDate',
-        'noteBannerType',
-        'noteCustomImage',
-        'isNoteOnly',
         'createdAt',
         'updatedAt'
       ]) &&
       data.id is string &&
-      data.id == jobId &&
-      (!('company' in data) || (data.company is string && data.company.size() <= 200)) &&
-      (!('jobTitle' in data) || (data.jobTitle is string && data.jobTitle.size() <= 200)) &&
-      data.status is string &&
-      data.status in ['Saved', 'Applied', 'Interviewing', 'Offer', 'Archived'] &&
-      data.createdAt is string &&
-      data.createdAt.size() > 0 &&
-      data.createdAt.size() <= 64 &&
-      data.updatedAt is string &&
-      data.updatedAt.size() > 0 &&
-      data.updatedAt.size() <= 64 &&
-      (!('jobDescription' in data) || (data.jobDescription is string && data.jobDescription.size() <= 50000)) &&
-      (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 2048 && data.sourceUrl.matches('^https?://.+'))) &&
-      (!('jobStatus' in data) || (data.jobStatus is string && data.jobStatus in ['needs_extraction', 'ready_for_tailoring', 'needs_manual_input', 'tailoring', 'tailored', 'failed'])) &&
-      (!('selectedTask' in data) || data.selectedTask == null || (data.selectedTask is string && data.selectedTask in ['resume', 'cover_letter', 'both'])) &&
-      (!('taskStatus' in data) || (data.taskStatus is string && data.taskStatus in ['idle', 'queued', 'running', 'done', 'failed'])) &&
-      (!('taskReason' in data) || (data.taskReason is string && data.taskReason.size() <= 300)) &&
-      (!('companyId' in data) || (data.companyId is string && data.companyId.size() <= 128)) &&
-      (!('companyWebsite' in data) || (data.companyWebsite is string && data.companyWebsite.size() <= 2048)) &&
-      (!('jobLocation' in data) || (data.jobLocation is string && data.jobLocation.size() <= 200)) &&
-      (!('department' in data) || (data.department is string && data.department.size() <= 200)) &&
-      (!('companyAddress' in data) || (data.companyAddress is string && data.companyAddress.size() <= 400)) &&
-      (!('hiringManager' in data) || (data.hiringManager is string && data.hiringManager.size() <= 200)) &&
-      (!('applicationDate' in data) || (data.applicationDate is string && data.applicationDate.size() <= 64)) &&
-      (!('requiredQualifications' in data) || (data.requiredQualifications is list && data.requiredQualifications.size() <= 100)) &&
-      (!('preferredQualifications' in data) || (data.preferredQualifications is list && data.preferredQualifications.size() <= 100)) &&
-      (!('responsibilities' in data) || (data.responsibilities is list && data.responsibilities.size() <= 100)) &&
-      (!('technicalRequirements' in data) || (data.technicalRequirements is list && data.technicalRequirements.size() <= 100)) &&
-      (!('applicationNotes' in data) || (data.applicationNotes is string && data.applicationNotes.size() <= 20000)) &&
-      (!('analysis' in data) || data.analysis is map) &&
-      (!('noteCategory' in data) || (data.noteCategory is string && data.noteCategory.size() <= 40)) &&
-      (!('noteTheme' in data) || (data.noteTheme is string && data.noteTheme in ['purple', 'yellow', 'green', 'blue', 'pink', 'graphite'])) &&
-      (!('noteDate' in data) || (data.noteDate is string && data.noteDate.size() <= 32)) &&
-      (!('noteBannerType' in data) || (data.noteBannerType is string && data.noteBannerType.size() <= 40)) &&
-      (!('noteCustomImage' in data) || data.noteCustomImage == null || (data.noteCustomImage is string && data.noteCustomImage.size() <= 800000)) &&
-      (!('isNoteOnly' in data) || data.isNoteOnly is bool);
+      data.id == projectId &&
+      data.projectId is string && data.projectId.size() <= 64 &&
+      data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 200 &&
+      data.status in ['Draft', 'Active', 'In Review', 'Approved', 'Archived'] &&
+      data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+      data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
     }
 
-    function isValidResume(data, resumeId) {
+    function isValidSpecification(data, specId) {
       return data.keys().hasAll([
         'id',
         'name',
-        'version',
-        'isMaster',
-        'personal',
-        'summary',
-        'workExperience',
-        'education',
-        'skills',
-        'sections',
+        'disciplineProfile',
         'template',
+        'identity',
+        'part1',
+        'part2',
+        'part3',
+        'part4',
         'formatting',
         'createdAt',
         'updatedAt'
       ]) &&
       data.id is string &&
-      data.id == resumeId &&
-      data.name is string &&
-      data.name.size() >= 1 &&
-      data.name.size() <= 200 &&
-      data.version is number &&
-      data.isMaster is bool &&
-      data.template is string &&
-      data.template in ['professional', 'modern', 'minimal', 'technical', 'creative'] &&
-      data.createdAt is string && data.createdAt.size() <= 64 &&
-      data.updatedAt is string && data.updatedAt.size() <= 64;
+      data.id == specId &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+      data.disciplineProfile is string && data.disciplineProfile.size() <= 64 &&
+      data.template in ['mil_standard', 'engineering_modern', 'minimal_technical', 'studio_dossier'] &&
+      data.identity is map &&
+      data.part1 is map &&
+      data.part2 is map &&
+      data.part3 is map &&
+      data.part4 is map &&
+      data.formatting is map &&
+      data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+      data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
     }
 
-    function isValidCoverLetter(data, coverLetterId) {
+    function isValidDesignBrief(data, briefId) {
       return data.keys().hasAll([
         'id',
         'title',
-        'version',
-        'applicant',
-        'employer',
-        'jobInfo',
-        'content',
-        'writingStyle',
-        'length',
+        'documentId',
+        'revision',
         'template',
+        'metadata',
+        'content',
         'formatting',
         'createdAt',
         'updatedAt'
       ]) &&
       data.id is string &&
-      data.id == coverLetterId &&
-      data.title is string &&
-      data.title.size() >= 1 &&
-      data.title.size() <= 200 &&
-      data.version is number &&
-      data.template is string &&
-      data.template in ['traditional', 'modern', 'minimal', 'technical', 'creative'] &&
-      data.createdAt is string && data.createdAt.size() <= 64 &&
-      data.updatedAt is string && data.updatedAt.size() <= 64;
-    }
-
-    function isValidCompanyResearch(data, researchId) {
-      return data.keys().hasAll([
-        'id',
-        'jobApplicationId',
-        'companyName',
-        'researchDate',
-        'status',
-        'findings',
-        'sources',
-        'report'
-      ]) &&
-      data.id is string &&
-      data.id == researchId &&
-      data.jobApplicationId is string &&
-      data.jobApplicationId.size() >= 1 &&
-      data.jobApplicationId.size() <= 128 &&
-      data.companyName is string &&
-      data.companyName.size() >= 1 &&
-      data.companyName.size() <= 200 &&
-      data.researchDate is string && data.researchDate.size() <= 64 &&
-      data.status is string && data.status.size() <= 40 &&
-      data.findings is list &&
-      data.sources is list &&
-      data.report is map;
-    }
-
-    // Master Career Profile (users/{uid}/profile/master)
-    match /users/{uid}/profile/master {
-      allow get: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidProfile(incoming());
-      allow update: if isOwner(uid) && isValidProfile(incoming());
-      allow delete: if isOwner(uid);
-    }
-
-    // Saved Jobs & Job Intake Records (users/{uid}/jobs/{jobId})
-    match /users/{uid}/jobs/{jobId} {
-      allow get: if isOwner(uid) && isValidId(jobId);
-      allow list: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidId(jobId) && isValidJob(incoming(), jobId);
-      allow update: if isOwner(uid) &&
-        isValidId(jobId) &&
-        isValidJob(incoming(), jobId) &&
-        incoming().id == existing().id &&
-        incoming().createdAt == existing().createdAt;
-      allow delete: if isOwner(uid) && isValidId(jobId);
-    }
-
-    // Resumes (users/{uid}/resumes/{resumeId})
-    match /users/{uid}/resumes/{resumeId} {
-      allow get: if isOwner(uid) && isValidId(resumeId);
-      allow list: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidId(resumeId) && isValidResume(incoming(), resumeId);
-      allow update: if isOwner(uid) &&
-        isValidId(resumeId) &&
-        isValidResume(incoming(), resumeId) &&
-        incoming().id == existing().id &&
-        incoming().createdAt == existing().createdAt;
-      allow delete: if isOwner(uid) && isValidId(resumeId);
-    }
-
-    // Cover Letters (users/{uid}/coverLetters/{coverLetterId})
-    match /users/{uid}/coverLetters/{coverLetterId} {
-      allow get: if isOwner(uid) && isValidId(coverLetterId);
-      allow list: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidId(coverLetterId) && isValidCoverLetter(incoming(), coverLetterId);
-      allow update: if isOwner(uid) &&
-        isValidId(coverLetterId) &&
-        isValidCoverLetter(incoming(), coverLetterId) &&
-        incoming().id == existing().id &&
-        incoming().createdAt == existing().createdAt;
-      allow delete: if isOwner(uid) && isValidId(coverLetterId);
-    }
-
-    // Company Research (users/{uid}/companyResearch/{researchId})
-    match /users/{uid}/companyResearch/{researchId} {
-      allow get: if isOwner(uid) && isValidId(researchId);
-      allow list: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidId(researchId) && isValidCompanyResearch(incoming(), researchId);
-      allow update: if isOwner(uid) &&
-        isValidId(researchId) &&
-        isValidCompanyResearch(incoming(), researchId) &&
-        incoming().id == existing().id;
-      allow delete: if isOwner(uid) && isValidId(researchId);
-    }
-
-    // Secondary workspace state & auxiliary collections (strictly owner-scoped)
-    match /users/{uid}/workspace/{docId} {
-      allow get, create, update, delete: if isOwner(uid) && isValidId(docId);
-      allow list: if isOwner(uid);
-    }
-
-    match /users/{uid}/companies/{companyId} {
-      allow get, create, update, delete: if isOwner(uid) && isValidId(companyId);
-      allow list: if isOwner(uid);
-    }
-
-    match /users/{uid}/jobMatches/{matchId} {
-      allow get, create, update, delete: if isOwner(uid) && isValidId(matchId);
-      allow list: if isOwner(uid);
-    }
-
-    match /users/{uid}/reviews/{reviewId} {
-      allow get, create, update, delete: if isOwner(uid) && isValidId(reviewId);
-      allow list: if isOwner(uid);
-    }
-
-    match /users/{uid}/snapshots/{snapshotId} {
-      allow get, create, update, delete: if isOwner(uid) && isValidId(snapshotId);
-      allow list: if isOwner(uid);
+      data.id == briefId &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.documentId is string && data.documentId.size() <= 64 &&
+      data.revision is string && data.revision.size() <= 32 &&
+      data.template in ['standard_brief', 'modern_brief', 'minimal_brief', 'technical_brief'] &&
+      data.metadata is map &&
+      data.content is map &&
+      data.formatting is map &&
+      data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+      data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
     }
 
     function isValidStickyNote(data, noteId) {
@@ -320,7 +143,6 @@ service cloud.firestore {
       ]) &&
       data.id is string &&
       data.id == noteId &&
-      data.theme is string &&
       data.theme in ['purple', 'yellow', 'green', 'blue', 'pink', 'graphite'] &&
       data.category is string &&
       data.category.size() >= 1 &&
@@ -341,7 +163,223 @@ service cloud.firestore {
       (!('customImage' in data) || data.customImage == null || (data.customImage is string && data.customImage.size() <= 800000));
     }
 
-    // Plain Sticky Notes (Tips, Sports, Ideas, Research, custom categories, and plain seed notes)
+    function isValidKnowledgePage(data, pageId) {
+      return data.keys().hasAll([
+        'id',
+        'pageCode',
+        'projectId',
+        'title',
+        'status',
+        'columns',
+        'linkedRecords',
+        'sourceIds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.id is string &&
+      data.id == pageId &&
+      data.pageCode is string && data.pageCode.size() <= 64 &&
+      data.projectId is string && data.projectId.size() <= 128 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.status in ['Draft', 'Active', 'In Review', 'Approved'] &&
+      data.columns is list && data.columns.size() <= 12 &&
+      data.linkedRecords is map &&
+      data.sourceIds is list && data.sourceIds.size() <= 200 &&
+      (!('tags' in data) || (data.tags is list && data.tags.size() <= 40)) &&
+      (!('parentPageId' in data) || data.parentPageId == null || (data.parentPageId is string && data.parentPageId.size() <= 128)) &&
+      (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 500)) &&
+      (!('summary' in data) || (data.summary is string && data.summary.size() <= 10000)) &&
+      data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+      data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidKnowledgeSource(data, sourceId) {
+      return data.keys().hasAll([
+        'id',
+        'sourceCode',
+        'projectId',
+        'folderName',
+        'name',
+        'sourceType',
+        'format',
+        'chunks',
+        'tags',
+        'linkedPageIds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.id is string &&
+      data.id == sourceId &&
+      data.sourceCode is string && data.sourceCode.size() <= 64 &&
+      data.projectId is string && data.projectId.size() <= 128 &&
+      data.folderName is string && data.folderName.size() <= 120 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 256 &&
+      data.sourceType in ['file', 'url', 'note', 'spec_import', 'research_clip'] &&
+      data.format is string && data.format.size() <= 32 &&
+      data.chunks is list && data.chunks.size() <= 500 &&
+      data.tags is list && data.tags.size() <= 40 &&
+      data.linkedPageIds is list && data.linkedPageIds.size() <= 200 &&
+      (!('extractedText' in data) || (data.extractedText is string && data.extractedText.size() <= 250000)) &&
+      (!('summary' in data) || (data.summary is string && data.summary.size() <= 10000)) &&
+      data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+      data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidKnowledgeWhiteboard(data, boardId) {
+      return data.keys().hasAll([
+        'id',
+        'projectId',
+        'pageId',
+        'title',
+        'nodes',
+        'edges',
+        'updatedAt'
+      ]) &&
+      data.id is string &&
+      data.id == boardId &&
+      data.projectId is string && data.projectId.size() <= 128 &&
+      data.pageId is string && data.pageId.size() <= 128 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.nodes is list && data.nodes.size() <= 300 &&
+      data.edges is list && data.edges.size() <= 600 &&
+      data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    // Master Designer Profile (users/{uid}/profile/master)
+    match /users/{uid}/profile/master {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidDesignerProfile(incoming());
+      allow update: if isOwner(uid) && isValidDesignerProfile(incoming());
+      allow delete: if isOwner(uid);
+    }
+
+    // Design Projects (users/{uid}/projects/{projectId})
+    match /users/{uid}/projects/{projectId} {
+      allow get: if isOwner(uid) && isValidId(projectId);
+      allow list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidId(projectId) && isValidDesignProject(incoming(), projectId);
+      allow update: if isOwner(uid) &&
+        isValidId(projectId) &&
+        isValidDesignProject(incoming(), projectId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(uid) && isValidId(projectId);
+    }
+
+    // Technical Specifications (users/{uid}/specifications/{specId})
+    match /users/{uid}/specifications/{specId} {
+      allow get: if isOwner(uid) && isValidId(specId);
+      allow list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidId(specId) && isValidSpecification(incoming(), specId);
+      allow update: if isOwner(uid) &&
+        isValidId(specId) &&
+        isValidSpecification(incoming(), specId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(uid) && isValidId(specId);
+    }
+
+    // Design Briefs (users/{uid}/designBriefs/{briefId})
+    match /users/{uid}/designBriefs/{briefId} {
+      allow get: if isOwner(uid) && isValidId(briefId);
+      allow list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidId(briefId) && isValidDesignBrief(incoming(), briefId);
+      allow update: if isOwner(uid) &&
+        isValidId(briefId) &&
+        isValidDesignBrief(incoming(), briefId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(uid) && isValidId(briefId);
+    }
+
+    // Design Foundations, Prototypes, Reviews, Snapshots, Phase 3 Unified DB, Workspace Metadata
+    match /users/{uid}/foundations/{foundationId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(foundationId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/prototypes/{prototypeId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(prototypeId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/reviews/{reviewId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(reviewId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/decisions/{decisionId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(decisionId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/assets/{assetId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(assetId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/components/{componentId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(componentId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/materials/{materialId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(materialId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/relationships/{relId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(relId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/snapshots/{snapshotId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(snapshotId);
+      allow list: if isOwner(uid);
+    }
+
+    match /users/{uid}/workspace/{docId} {
+      allow get, create, update, delete: if isOwner(uid) && isValidId(docId);
+      allow list: if isOwner(uid);
+    }
+
+    // Phase 5.1 — FOUNDRY Knowledge Workspace Collections
+    match /users/{uid}/knowledgePages/{pageId} {
+      allow get: if isOwner(uid) && isValidId(pageId);
+      allow list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidId(pageId) && isValidKnowledgePage(incoming(), pageId);
+      allow update: if isOwner(uid) &&
+        isValidId(pageId) &&
+        isValidKnowledgePage(incoming(), pageId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(uid) && isValidId(pageId);
+    }
+
+    match /users/{uid}/knowledgeSources/{sourceId} {
+      allow get: if isOwner(uid) && isValidId(sourceId);
+      allow list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidId(sourceId) && isValidKnowledgeSource(incoming(), sourceId);
+      allow update: if isOwner(uid) &&
+        isValidId(sourceId) &&
+        isValidKnowledgeSource(incoming(), sourceId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(uid) && isValidId(sourceId);
+    }
+
+    match /users/{uid}/knowledgeWhiteboards/{boardId} {
+      allow get: if isOwner(uid) && isValidId(boardId);
+      allow list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidId(boardId) && isValidKnowledgeWhiteboard(incoming(), boardId);
+      allow update: if isOwner(uid) &&
+        isValidId(boardId) &&
+        isValidKnowledgeWhiteboard(incoming(), boardId) &&
+        incoming().id == existing().id;
+      allow delete: if isOwner(uid) && isValidId(boardId);
+    }
+
+    // Sticky Notes
     match /users/{uid}/stickyNotes/{noteId} {
       allow get: if isOwner(uid) && isValidId(noteId);
       allow list: if isOwner(uid);
@@ -352,11 +390,6 @@ service cloud.firestore {
         incoming().id == existing().id &&
         incoming().createdAt == existing().createdAt;
       allow delete: if isOwner(uid) && isValidId(noteId);
-    }
-
-    match /users/{uid}/aiWritingSessions/{sessionId} {
-      allow get, create, update, delete: if isOwner(uid) && isValidId(sessionId);
-      allow list: if isOwner(uid);
     }
   }
 }

@@ -1,94 +1,69 @@
 {
   "entities": {
-    "CareerProfile": {
-      "title": "CareerProfile",
-      "description": "Master career profile with stable IDs on experience, education, project, and skill entries.",
+    "DesignerProfile": {
+      "title": "DesignerProfile",
+      "description": "Designer and organization profile stored under users/{uid}/profile/master.",
       "type": "object",
       "properties": {
-        "personal": { "type": "object" },
-        "summary": { "type": "object" },
-        "workExperience": { "type": "array" },
-        "education": { "type": "array" },
-        "skills": { "type": "object" },
-        "skillEntries": { "type": "array" },
-        "projects": { "type": "array" },
-        "certifications": { "type": "array" },
-        "awards": { "type": "array" },
-        "volunteer": { "type": "array" },
-        "languages": { "type": "array" },
-        "publications": { "type": "array" },
+        "organization": { "type": "string", "maxLength": 200 },
+        "designerName": { "type": "string", "maxLength": 200 },
+        "roleTitle": { "type": "string", "maxLength": 200 },
+        "department": { "type": "string", "maxLength": 200 },
+        "email": { "type": "string", "maxLength": 256 },
+        "phone": { "type": "string", "maxLength": 64 },
+        "location": { "type": "string", "maxLength": 200 },
+        "website": { "type": "string", "maxLength": 2048 },
+        "defaultMeasurementSystem": { "type": "string", "enum": ["Metric", "Imperial"] },
+        "defaultDiscipline": { "type": "string", "maxLength": 64 },
+        "defaultClassification": { "type": "string", "maxLength": 120 },
+        "standardsFamiliarity": { "type": "array" },
+        "bio": { "type": "string", "maxLength": 10000 },
         "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
       },
-      "required": ["personal", "summary", "workExperience", "education", "skills", "projects", "updatedAt"]
+      "required": ["organization", "designerName", "department", "defaultMeasurementSystem", "updatedAt"]
     },
-    "JobApplication": {
-      "title": "JobApplication",
-      "description": "Tracked job application or job intake record under users/{uid}/jobs/{jobId}.",
+    "DesignProject": {
+      "title": "DesignProject",
+      "description": "Design project record stored under users/{uid}/projects/{projectId}.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "companyId": { "type": "string", "maxLength": 128 },
-        "company": { "type": "string", "maxLength": 200 },
-        "companyWebsite": { "type": "string", "maxLength": 2048 },
-        "jobTitle": { "type": "string", "maxLength": 200 },
-        "jobLocation": { "type": "string", "maxLength": 200 },
+        "projectId": { "type": "string", "maxLength": 64 },
+        "projectName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "organization": { "type": "string", "maxLength": 200 },
+        "designer": { "type": "string", "maxLength": 200 },
         "department": { "type": "string", "maxLength": 200 },
-        "companyAddress": { "type": "string", "maxLength": 400 },
-        "hiringManager": { "type": "string", "maxLength": 200 },
-        "applicationDate": { "type": "string", "maxLength": 64 },
-        "status": {
-          "type": "string",
-          "enum": ["Saved", "Applied", "Interviewing", "Offer", "Archived"]
-        },
-        "jobDescription": { "type": "string", "maxLength": 50000 },
-        "sourceUrl": { "type": "string", "maxLength": 2048, "pattern": "^https?://.+" },
-        "jobStatus": {
-          "type": "string",
-          "enum": ["needs_extraction", "ready_for_tailoring", "needs_manual_input", "tailoring", "tailored", "failed"]
-        },
-        "selectedTask": {
-          "type": "string",
-          "enum": ["resume", "cover_letter", "both", null]
-        },
-        "taskStatus": {
-          "type": "string",
-          "enum": ["idle", "queued", "running", "done", "failed"]
-        },
-        "taskReason": { "type": "string", "maxLength": 300 },
-        "requiredQualifications": { "type": "array" },
-        "preferredQualifications": { "type": "array" },
-        "responsibilities": { "type": "array" },
-        "technicalRequirements": { "type": "array" },
-        "applicationNotes": { "type": "string", "maxLength": 20000 },
-        "analysis": { "type": "object" },
-        "noteCategory": { "type": "string", "maxLength": 40 },
-        "noteTheme": {
-          "type": "string",
-          "enum": ["purple", "yellow", "green", "blue", "pink", "graphite"]
-        },
-        "noteDate": { "type": "string", "maxLength": 32 },
-        "noteBannerType": { "type": "string", "maxLength": 40 },
-        "noteCustomImage": { "type": ["string", "null"], "maxLength": 800000 },
-        "isNoteOnly": { "type": "boolean" },
+        "designVersion": { "type": "string", "maxLength": 32 },
+        "designClassification": { "type": "string", "maxLength": 120 },
+        "measurementSystem": { "type": "string", "enum": ["Metric", "Imperial"] },
+        "disciplineProfile": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Draft", "Active", "In Review", "Approved", "Archived"] },
+        "summary": { "type": "string", "maxLength": 20000 },
+        "objectives": { "type": "array" },
+        "keyConstraints": { "type": "array" },
+        "targetStandards": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 20000 },
         "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
         "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
       },
-      "required": ["id", "status", "createdAt", "updatedAt"]
+      "required": ["id", "projectId", "projectName", "status", "createdAt", "updatedAt"]
     },
-    "ResumeDocument": {
-      "title": "ResumeDocument",
-      "description": "Tailored or master resume document belonging to the authenticated user.",
+    "SpecificationDocument": {
+      "title": "SpecificationDocument",
+      "description": "MIL-STD-inspired technical specification document stored under users/{uid}/specifications/{specId}.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "name": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "version": { "type": "number" },
-        "isMaster": { "type": "boolean" },
-        "linkedJobId": { "type": "string", "maxLength": 128 },
-        "template": {
-          "type": "string",
-          "enum": ["professional", "modern", "minimal", "technical", "creative"]
-        },
+        "linkedProjectId": { "type": "string", "maxLength": 128 },
+        "disciplineProfile": { "type": "string", "maxLength": 64 },
+        "template": { "type": "string", "enum": ["mil_standard", "engineering_modern", "minimal_technical", "studio_dossier"] },
+        "identity": { "type": "object" },
+        "part1": { "type": "object" },
+        "part2": { "type": "object" },
+        "part3": { "type": "object" },
+        "part4": { "type": "object" },
+        "formatting": { "type": "object" },
         "driveFileId": { "type": "string", "maxLength": 256 },
         "driveWebViewLink": { "type": "string", "maxLength": 2048 },
         "driveExportedAt": { "type": "string", "maxLength": 64 },
@@ -98,22 +73,24 @@
         "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
         "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
       },
-      "required": ["id", "name", "version", "isMaster", "personal", "summary", "workExperience", "education", "skills", "sections", "template", "formatting", "createdAt", "updatedAt"]
+      "required": ["id", "name", "disciplineProfile", "template", "identity", "part1", "part2", "part3", "part4", "formatting", "createdAt", "updatedAt"]
     },
-    "CoverLetterDocument": {
-      "title": "CoverLetterDocument",
-      "description": "Cover letter document belonging to the authenticated user.",
+    "DesignBriefDocument": {
+      "title": "DesignBriefDocument",
+      "description": "Design brief document stored under users/{uid}/designBriefs/{briefId}.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "title": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "version": { "type": "number" },
-        "linkedJobId": { "type": "string", "maxLength": 128 },
-        "linkedResumeId": { "type": "string", "maxLength": 128 },
-        "template": {
-          "type": "string",
-          "enum": ["traditional", "modern", "minimal", "technical", "creative"]
-        },
+        "documentId": { "type": "string", "maxLength": 64 },
+        "revision": { "type": "string", "maxLength": 32 },
+        "linkedProjectId": { "type": "string", "maxLength": 128 },
+        "linkedSpecId": { "type": "string", "maxLength": 128 },
+        "disciplineProfile": { "type": "string", "maxLength": 64 },
+        "template": { "type": "string", "enum": ["standard_brief", "modern_brief", "minimal_brief", "technical_brief"] },
+        "metadata": { "type": "object" },
+        "content": { "type": "object" },
+        "formatting": { "type": "object" },
         "driveFileId": { "type": "string", "maxLength": 256 },
         "driveWebViewLink": { "type": "string", "maxLength": 2048 },
         "driveExportedAt": { "type": "string", "maxLength": 64 },
@@ -123,47 +100,92 @@
         "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
         "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
       },
-      "required": ["id", "title", "version", "applicant", "employer", "jobInfo", "content", "writingStyle", "length", "template", "formatting", "createdAt", "updatedAt"]
+      "required": ["id", "title", "documentId", "revision", "template", "metadata", "content", "formatting", "createdAt", "updatedAt"]
     },
-    "CompanyResearch": {
-      "title": "CompanyResearch",
-      "description": "Company intelligence findings and citations linked to a job application.",
+    "FoundationRecord": {
+      "title": "FoundationRecord",
+      "description": "Comprehensive Design Foundation Document stored under users/{uid}/foundations/{foundationId}.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "companyId": { "type": "string", "maxLength": 128 },
-        "jobApplicationId": { "type": "string", "maxLength": 128 },
-        "companyName": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "researchDate": { "type": "string", "maxLength": 64 },
-        "status": { "type": "string", "maxLength": 40 },
-        "findings": { "type": "array" },
-        "sources": { "type": "array" },
-        "report": { "type": "object" },
-        "driveFileId": { "type": "string", "maxLength": 256 },
-        "driveWebViewLink": { "type": "string", "maxLength": 2048 },
-        "driveExportedAt": { "type": "string", "maxLength": 64 },
-        "driveFolderName": { "type": "string", "maxLength": 200 },
-        "driveSyncStatus": { "type": "string", "enum": ["synced", "pending_auth", "error"] },
-        "driveSyncError": { "type": "string", "maxLength": 500 }
+        "projectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "design_foundation",
+            "design_intent",
+            "concept_development",
+            "design_lock_contract",
+            "design_workflow",
+            "design_reference_report",
+            "design_maturity_report",
+            "design_decision_record",
+            "design_validation_plan"
+          ]
+        },
+        "documentCode": { "type": "string", "maxLength": 32 },
+        "documentId": { "type": "string", "maxLength": 64 },
+        "revision": { "type": "string", "maxLength": 32 },
+        "designVersion": { "type": "string", "maxLength": 32 },
+        "disciplineProfile": { "type": "string", "maxLength": 64 },
+        "maturityLevel": { "type": "string", "enum": ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"] },
+        "maturityHistory": { "type": "array" },
+        "componentMaturity": { "type": "array" },
+        "lifecycleStage": { "type": "string", "maxLength": 64 },
+        "linkedSpecId": { "type": "string", "maxLength": 128 },
+        "sections": { "type": "object" },
+        "sectionWorkflows": { "type": "object" },
+        "disciplineFields": { "type": "object" },
+        "formatting": { "type": "object" },
+        "designIntent": { "type": "string", "maxLength": 20000 },
+        "developmentDirection": { "type": "string", "maxLength": 20000 },
+        "userContext": { "type": "string", "maxLength": 20000 },
+        "aestheticAndFunctionalPrinciples": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
       },
-      "required": ["id", "jobApplicationId", "companyName", "researchDate", "status", "findings", "sources", "report"]
+      "required": ["id", "title", "updatedAt"]
     },
-    "WorkspaceMeta": {
-      "title": "WorkspaceMeta",
-      "description": "User workspace preferences, active document IDs, Drive export settings, and review scoring config.",
+    "PrototypeRecord": {
+      "title": "PrototypeRecord",
+      "description": "Prototype build & evaluation record under users/{uid}/prototypes/{prototypeId}.",
       "type": "object",
       "properties": {
-        "activeResumeId": { "type": "string", "maxLength": 128 },
-        "activeCoverLetterId": { "type": "string", "maxLength": 128 },
-        "activeReviewId": { "type": "string", "maxLength": 128 },
-        "reviewScoringConfig": { "type": "object" },
-        "driveExportSettings": { "type": "object" },
-        "updatedAt": { "type": "string", "maxLength": 64 }
-      }
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "prototypeCode": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "version": { "type": "string", "maxLength": 32 },
+        "buildStage": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "maxLength": 64 },
+        "materialsUsed": { "type": "string", "maxLength": 10000 },
+        "observations": { "type": "string", "maxLength": 20000 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "name", "status", "createdAt", "updatedAt"]
+    },
+    "VerificationReviewRecord": {
+      "title": "VerificationReviewRecord",
+      "description": "Specification completeness and verification review record under users/{uid}/reviews/{reviewId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "specId": { "type": "string", "maxLength": 128 },
+        "specName": { "type": "string", "maxLength": 200 },
+        "completenessScore": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 20000 },
+        "disclaimer": { "type": "string", "maxLength": 1000 },
+        "findings": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "specId", "completenessScore", "findings", "createdAt", "updatedAt"]
     },
     "StickyNote": {
       "title": "StickyNote",
-      "description": "Plain sticky notes for Tips, Sports, Ideas, Research, custom categories, and plain seed notes.",
+      "description": "Sticky notes for Tips, Specs, Ideas, Research, and custom categories.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -178,36 +200,252 @@
         "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
       },
       "required": ["id", "theme", "category", "date", "title", "body", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMeta": {
+      "title": "WorkspaceMeta",
+      "description": "User workspace preferences, active specification/brief IDs, and Drive export settings.",
+      "type": "object",
+      "properties": {
+        "activeSpecId": { "type": "string", "maxLength": 128 },
+        "activeBriefId": { "type": "string", "maxLength": 128 },
+        "activeFoundationId": { "type": "string", "maxLength": 128 },
+        "activeReviewId": { "type": "string", "maxLength": 128 },
+        "activeKnowledgePageId": { "type": "string", "maxLength": 128 },
+        "driveExportSettings": { "type": "object" },
+        "stickyCategories": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "DesignDecisionRecord": {
+      "title": "DesignDecisionRecord",
+      "description": "Design decision logs under users/{uid}/decisions/{decisionId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "decisionId": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "problem": { "type": "string", "maxLength": 5000 },
+        "alternatives": { "type": "array" },
+        "selectedOption": { "type": "string", "maxLength": 200 },
+        "reasoning": { "type": "string", "maxLength": 10000 },
+        "supportingEvidence": { "type": "string", "maxLength": 5000 },
+        "affectedComponents": { "type": "array" },
+        "relatedRequirements": { "type": "array" },
+        "status": { "type": "string", "enum": ["Draft", "Approved", "Superseded"] },
+        "decisionDate": { "type": "string", "maxLength": 64 },
+        "approvedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "selectedOption", "createdAt", "updatedAt"]
+    },
+    "ProjectAssetItem": {
+      "title": "ProjectAssetItem",
+      "description": "Shared project asset library under users/{uid}/assets/{assetId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "assetId": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 64 },
+        "filename": { "type": "string", "maxLength": 256 },
+        "fileType": { "type": "string", "maxLength": 64 },
+        "url": { "type": "string", "maxLength": 2048 },
+        "storageLocation": { "type": "string", "maxLength": 256 },
+        "revision": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "filename", "createdAt", "updatedAt"]
+    },
+    "ProjectComponentItem": {
+      "title": "ProjectComponentItem",
+      "description": "Design components under users/{uid}/components/{componentId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "componentId": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "subsystem": { "type": "string", "maxLength": 120 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Concept", "Prototype", "Production", "Obsolete"] },
+        "specRef": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "status", "createdAt", "updatedAt"]
+    },
+    "ProjectMaterialItem": {
+      "title": "ProjectMaterialItem",
+      "description": "Materials under users/{uid}/materials/{materialId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "materialId": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "gradeOrStandard": { "type": "string", "maxLength": 120 },
+        "finish": { "type": "string", "maxLength": 120 },
+        "densityOrWeight": { "type": "string", "maxLength": 120 },
+        "sustainabilityNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "createdAt", "updatedAt"]
+    },
+    "ProjectRelationshipItem": {
+      "title": "ProjectRelationshipItem",
+      "description": "Entity relationships under users/{uid}/relationships/{relId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "relationshipId": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "sourceType": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "maxLength": 64 },
+        "relationshipType": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "sourceId", "targetId", "relationshipType"]
+    },
+    "KnowledgePage": {
+      "title": "KnowledgePage",
+      "description": "Multi-column Notion/FOUNDRY-style engineering knowledge page stored under users/{uid}/knowledgePages/{pageId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pageCode": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "parentPageId": { "type": ["string", "null"], "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "summary": { "type": "string", "maxLength": 10000 },
+        "tags": { "type": "array" },
+        "status": { "type": "string", "enum": ["Draft", "Active", "In Review", "Approved"] },
+        "columns": { "type": "array" },
+        "linkedRecords": { "type": "object" },
+        "sourceIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "pageCode", "projectId", "title", "status", "columns", "linkedRecords", "sourceIds", "createdAt", "updatedAt"]
+    },
+    "KnowledgeSourceItem": {
+      "title": "KnowledgeSourceItem",
+      "description": "Extracted research source with RAG chunks stored under users/{uid}/knowledgeSources/{sourceId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceCode": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "folderName": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "sourceType": { "type": "string", "enum": ["file", "url", "note", "spec_import", "research_clip"] },
+        "format": { "type": "string", "maxLength": 32 },
+        "mimeType": { "type": "string", "maxLength": 128 },
+        "url": { "type": "string", "maxLength": 2048 },
+        "fileSize": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 10000 },
+        "extractedText": { "type": "string", "maxLength": 250000 },
+        "chunks": { "type": "array" },
+        "tags": { "type": "array" },
+        "linkedPageIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "sourceCode", "projectId", "folderName", "name", "sourceType", "format", "chunks", "tags", "linkedPageIds", "createdAt", "updatedAt"]
+    },
+    "KnowledgeWhiteboardState": {
+      "title": "KnowledgeWhiteboardState",
+      "description": "Freeform concept whiteboard nodes and edges stored under users/{uid}/knowledgeWhiteboards/{boardId}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "pageId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "nodes": { "type": "array" },
+        "edges": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "projectId", "pageId", "title", "nodes", "edges", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{uid}/profile/master": {
-      "schema": { "$ref": "#/entities/CareerProfile" },
-      "description": "Master CareerProfile document for the signed-in user."
+      "schema": { "$ref": "#/entities/DesignerProfile" },
+      "description": "Master DesignerProfile document for the signed-in user."
     },
-    "/users/{uid}/jobs/{jobId}": {
-      "schema": { "$ref": "#/entities/JobApplication" },
-      "description": "Saved job applications and job intake records for the signed-in user."
+    "/users/{uid}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/DesignProject" },
+      "description": "Design projects owned by the signed-in user."
     },
-    "/users/{uid}/resumes/{resumeId}": {
-      "schema": { "$ref": "#/entities/ResumeDocument" },
-      "description": "Master and job-tailored resumes owned by the signed-in user."
+    "/users/{uid}/specifications/{specId}": {
+      "schema": { "$ref": "#/entities/SpecificationDocument" },
+      "description": "Technical specification documents owned by the signed-in user."
     },
-    "/users/{uid}/coverLetters/{coverLetterId}": {
-      "schema": { "$ref": "#/entities/CoverLetterDocument" },
-      "description": "Cover letters owned by the signed-in user."
+    "/users/{uid}/designBriefs/{briefId}": {
+      "schema": { "$ref": "#/entities/DesignBriefDocument" },
+      "description": "Design brief documents owned by the signed-in user."
     },
-    "/users/{uid}/companyResearch/{researchId}": {
-      "schema": { "$ref": "#/entities/CompanyResearch" },
-      "description": "Grounded company intelligence reports owned by the signed-in user."
+    "/users/{uid}/foundations/{foundationId}": {
+      "schema": { "$ref": "#/entities/FoundationRecord" },
+      "description": "Design foundation records owned by the signed-in user."
+    },
+    "/users/{uid}/prototypes/{prototypeId}": {
+      "schema": { "$ref": "#/entities/PrototypeRecord" },
+      "description": "Prototype records owned by the signed-in user."
+    },
+    "/users/{uid}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/VerificationReviewRecord" },
+      "description": "Specification verification reviews owned by the signed-in user."
     },
     "/users/{uid}/stickyNotes/{noteId}": {
       "schema": { "$ref": "#/entities/StickyNote" },
-      "description": "Plain non-job-intake sticky notes owned by the signed-in user."
+      "description": "Sticky notes owned by the signed-in user."
+    },
+    "/users/{uid}/decisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/DesignDecisionRecord" },
+      "description": "Design decision logs."
+    },
+    "/users/{uid}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/ProjectAssetItem" },
+      "description": "Project asset items."
+    },
+    "/users/{uid}/components/{componentId}": {
+      "schema": { "$ref": "#/entities/ProjectComponentItem" },
+      "description": "Project component items."
+    },
+    "/users/{uid}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/ProjectMaterialItem" },
+      "description": "Project material items."
+    },
+    "/users/{uid}/relationships/{relId}": {
+      "schema": { "$ref": "#/entities/ProjectRelationshipItem" },
+      "description": "Project relationships."
+    },
+    "/users/{uid}/knowledgePages/{pageId}": {
+      "schema": { "$ref": "#/entities/KnowledgePage" },
+      "description": "FOUNDRY-adapted multi-column knowledge pages owned by the signed-in user."
+    },
+    "/users/{uid}/knowledgeSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/KnowledgeSourceItem" },
+      "description": "Knowledge Base research sources and RAG chunks owned by the signed-in user."
+    },
+    "/users/{uid}/knowledgeWhiteboards/{boardId}": {
+      "schema": { "$ref": "#/entities/KnowledgeWhiteboardState" },
+      "description": "Knowledge Workspace concept whiteboards owned by the signed-in user."
     },
     "/users/{uid}/workspace/{docId}": {
       "schema": { "$ref": "#/entities/WorkspaceMeta" },
-      "description": "Active selections and workspace scoring configuration."
+      "description": "Active workspace selections and export configuration."
     }
   }
 }

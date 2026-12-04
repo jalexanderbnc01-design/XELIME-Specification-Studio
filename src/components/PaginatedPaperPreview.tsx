@@ -15,6 +15,7 @@ import { toSafeHttpUrl } from '../utils/urlSafety';
 export interface PreviewBlock {
   id: string;
   node: React.ReactNode;
+  pageBreakBefore?: boolean;
 }
 
 interface PaginatedPaperPreviewProps {
@@ -71,11 +72,15 @@ export function PaginatedPaperPreview({
       let current: number[] = [];
       let usedHeight = 0;
 
-      blocks.forEach((_, idx) => {
+      blocks.forEach((blk, idx) => {
         const el = measureRefs.current[idx];
         const height = el ? el.getBoundingClientRect().height : 0;
 
-        if (current.length > 0 && usedHeight + height > maxContentHeightPx) {
+        if (blk.pageBreakBefore && current.length > 0) {
+          nextPages.push(current);
+          current = [idx];
+          usedHeight = height;
+        } else if (current.length > 0 && usedHeight + height > maxContentHeightPx) {
           nextPages.push(current);
           current = [idx];
           usedHeight = height;
@@ -207,7 +212,7 @@ export function PaginatedPaperPreview({
               type="button"
               disabled={isExportingDrive}
               onClick={onExportDrive}
-              title="Save a copy to your Google Drive Career Engine DOC folder"
+              title="Save a copy to your Google Drive XELIME Specification Studio folder"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {isExportingDrive ? (

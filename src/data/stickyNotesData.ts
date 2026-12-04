@@ -1,4 +1,4 @@
-import { JobIntakeStatus, StickyNoteItem, StickyNoteThemeId } from '../types/career';
+import { StickyNoteItem, StickyNoteThemeId } from '../types/spec';
 
 export interface StickyNoteThemeConfig {
   id: StickyNoteThemeId;
@@ -53,7 +53,7 @@ export const STICKY_NOTE_THEMES: Record<StickyNoteThemeId, StickyNoteThemeConfig
   },
 };
 
-export const DEFAULT_STICKY_CATEGORIES = ['Tips', 'Jobs', 'Ideas', 'Research'];
+export const DEFAULT_STICKY_CATEGORIES = ['Tips', 'Specs', 'Ideas', 'Research'];
 
 export const DEFAULT_NOTE_PLACEHOLDER = 'Tap to edit this sticky note...';
 
@@ -65,68 +65,3 @@ export function getFormattedStickyDate(date = new Date()): string {
 }
 
 export const DEFAULT_STICKY_NOTES: StickyNoteItem[] = [];
-
-export function isValidHttpUrl(raw: string): boolean {
-  const trimmed = raw.trim();
-  if (!trimmed || trimmed.length > 2048) return false;
-  if (!/^https?:\/\/.+/i.test(trimmed)) return false;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-export interface JobRequestValidationResult {
-  ok: boolean;
-  error?: string;
-  sourceUrl?: string;
-  jobDescription: string;
-  jobStatus?: JobIntakeStatus;
-}
-
-export function validateJobRequestInput(input: {
-  sourceUrl: string;
-  jobDescription: string;
-}): JobRequestValidationResult {
-  const trimmedUrl = input.sourceUrl.trim();
-  const rawDesc = input.jobDescription.trim();
-  const effectiveDescription = rawDesc === DEFAULT_NOTE_PLACEHOLDER ? '' : rawDesc;
-
-  if (trimmedUrl && !isValidHttpUrl(trimmedUrl)) {
-    return {
-      ok: false,
-      error: 'Enter a valid job link starting with http:// or https:// (max 2048 characters).',
-      jobDescription: effectiveDescription,
-    };
-  }
-
-  if (effectiveDescription.length > 50000) {
-    return {
-      ok: false,
-      error: 'Job description must be at most 50,000 characters.',
-      jobDescription: effectiveDescription,
-    };
-  }
-
-  const hasValidLink = Boolean(trimmedUrl && isValidHttpUrl(trimmedUrl));
-  const hasDescription = effectiveDescription.length > 0;
-
-  if (!hasValidLink && !hasDescription) {
-    return {
-      ok: false,
-      error: 'Add a valid http(s) job link, a job description, or both.',
-      jobDescription: '',
-    };
-  }
-
-  const jobStatus: JobIntakeStatus = hasDescription ? 'ready_for_tailoring' : 'needs_extraction';
-
-  return {
-    ok: true,
-    sourceUrl: hasValidLink ? trimmedUrl : undefined,
-    jobDescription: effectiveDescription,
-    jobStatus,
-  };
-}
