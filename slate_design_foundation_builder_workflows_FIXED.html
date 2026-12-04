@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slate Design Foundation Builder</title>
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --panel:#111214;
+    --panel2:#16171a;
+    --line:#2b2d31;
+    --line2:#3a3d43;
+    --text:#f3f4f6;
+    --muted:#9ca3af;
+    --soft:#c7cbd1;
+    --accent:#f2f2f2;
+    --danger:#ff6b6b;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(255,255,255,.05), transparent 28%),
+      linear-gradient(180deg,#09090a,#0d0e10);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  button,input,textarea,select{font:inherit}
+  .app{
+    min-height:100vh;
+    display:grid;
+    grid-template-rows:auto 1fr;
+  }
+  .topbar{
+    min-height:68px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 20px;
+    background:rgba(10,10,11,.88);
+    backdrop-filter:blur(18px);
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{
+    width:38px;height:38px;border:1px solid #555861;border-radius:10px;
+    display:grid;place-items:center;font-weight:800;letter-spacing:.08em;
+    background:linear-gradient(145deg,#1f2024,#0d0e10);
+  }
+  .brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.04em}
+  .brand p{font-size:12px;margin:3px 0 0;color:var(--muted)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{
+    border:1px solid var(--line2);
+    background:#18191c;color:var(--text);
+    padding:9px 12px;border-radius:10px;cursor:pointer;
+    transition:.15s ease;
+  }
+  .btn:hover{background:#212327;transform:translateY(-1px)}
+  .btn.primary{background:#f5f5f5;color:#0b0b0c;border-color:#f5f5f5;font-weight:700}
+  .btn.danger{color:#ffb3b3}
+  .workspace{
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(420px, 48%) minmax(420px, 52%);
+  }
+  .left,.right{min-width:0;min-height:0}
+  .left{
+    padding:18px;
+    overflow:auto;
+    border-right:1px solid var(--line);
+  }
+  .right{
+    display:grid;
+    grid-template-rows:auto 1fr;
+    min-height:calc(100vh - 69px);
+    background:#0d0e10;
+  }
+  .preview-head{
+    padding:16px 18px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:sticky;top:69px;background:#0d0e10;z-index:10;
+  }
+  .preview-head h2{font-size:13px;margin:0;letter-spacing:.08em;text-transform:uppercase}
+  .status{font-size:11px;color:var(--muted)}
+  .doc{
+    padding:28px 34px 64px;
+    overflow:auto;
+    line-height:1.6;
+  }
+  .doc article{max-width:900px;margin:0 auto}
+  .doc h1{font-size:30px;margin:0 0 6px}
+  .doc .meta{color:var(--muted);font-size:13px;margin-bottom:26px}
+  .doc h2{font-size:18px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:7px}
+  .doc h3{font-size:14px;margin:18px 0 7px;color:#e5e7eb}
+  .doc p{margin:8px 0;color:#d6d9de}
+  .doc ul{padding-left:22px;color:#d6d9de}
+  .doc code{
+    background:#17181b;border:1px solid var(--line);border-radius:6px;padding:2px 6px;
+    color:#fff;
+  }
+  .doc .flow{
+    white-space:pre-wrap;background:#111214;border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px;color:#dfe2e7;
+  }
+  .section{
+    border:1px solid var(--line);
+    background:linear-gradient(180deg,#121316,#101113);
+    border-radius:var(--radius);
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .section-head{
+    padding:14px 15px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .section-head h2{font-size:13px;margin:0;letter-spacing:.06em;text-transform:uppercase}
+  .section-head span{color:var(--muted);font-size:11px}
+  .section-body{padding:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  label{
+    color:#d9dce1;font-size:12px;font-weight:650;letter-spacing:.02em;
+  }
+  .hint{font-size:10px;color:var(--muted);font-weight:400}
+  input,textarea,select{
+    width:100%;
+    color:var(--text);
+    background:#0d0e10;
+    border:1px solid #303239;
+    border-radius:10px;
+    padding:10px 11px;
+    outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  textarea{min-height:82px;resize:vertical;line-height:1.45}
+  input:focus,textarea:focus,select:focus{
+    border-color:#656a74;
+    box-shadow:0 0 0 3px rgba(255,255,255,.04);
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line2);
+    color:var(--muted);background:#111214;padding:7px 9px;border-radius:999px;
+    cursor:pointer;font-size:11px;user-select:none;
+  }
+  .chip.active{background:#f2f2f2;color:#0b0b0c;border-color:#f2f2f2;font-weight:700}
+  .mini{
+    font-size:11px;color:var(--muted);padding:10px 12px;border:1px dashed #31343a;
+    border-radius:10px;background:#0d0e10;
+  }
+  .split-title{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;
+  }
+  .split-title strong{font-size:12px}
+  .kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:10px;border:1px solid var(--line2);background:#16171a;border-radius:5px;padding:2px 5px;color:var(--muted);
+  }
+
+  /* Collapsible left-side design sections */
+  .section-head{
+    cursor:pointer;
+    user-select:none;
+    transition:background .15s ease;
+  }
+  .section-head:hover{
+    background:rgba(255,255,255,.025);
+  }
+  .section-head .section-title-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .section-toggle{
+    width:23px;
+    height:23px;
+    flex:0 0 23px;
+    display:grid;
+    place-items:center;
+    border:1px solid #34373d;
+    border-radius:7px;
+    background:#0d0e10;
+    color:#dfe2e7;
+    font-size:12px;
+    line-height:1;
+    transition:transform .18s ease, background .15s ease;
+  }
+  .section.collapsed .section-toggle{
+    transform:rotate(-90deg);
+  }
+  .section-body{
+    max-height:5000px;
+    opacity:1;
+    overflow:hidden;
+    transition:max-height .28s ease, opacity .18s ease, padding .28s ease;
+  }
+  .section.collapsed .section-body{
+    max-height:0;
+    opacity:0;
+    padding-top:0;
+    padding-bottom:0;
+  }
+  .section.collapsed{
+    margin-bottom:8px;
+  }
+  .section.collapsed .section-head{
+    border-bottom-color:transparent;
+  }
+
+
+  /* Per-panel workflow type system */
+  .section-head-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .workflow-btn{
+    border:1px solid #3b3e45;
+    background:#151619;
+    color:#e7e9ed;
+    border-radius:8px;
+    padding:6px 8px;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.05em;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .workflow-btn:hover{background:#202227}
+  .workflow-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    max-width:190px;
+    border:1px solid #3a3d43;
+    background:#101114;
+    color:#cfd3d9;
+    padding:5px 8px;
+    border-radius:999px;
+    font-size:10px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .workflow-summary{
+    margin:0 14px 14px;
+    padding:10px 11px;
+    border:1px solid #2e3137;
+    background:#0d0e10;
+    border-radius:10px;
+    display:none;
+  }
+  .workflow-summary.visible{display:block}
+  .workflow-summary strong{
+    display:block;
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#f1f2f4;
+    margin-bottom:4px;
+  }
+  .workflow-summary span{
+    font-size:11px;
+    color:#9fa4ad;
+    line-height:1.45;
+  }
+  .workflow-modal{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:rgba(0,0,0,.66);
+    backdrop-filter:blur(8px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .workflow-modal.open{display:flex}
+  .workflow-dialog{
+    width:min(760px,96vw);
+    max-height:82vh;
+    overflow:auto;
+    background:#111214;
+    border:1px solid #35383f;
+    border-radius:16px;
+    box-shadow:0 20px 70px rgba(0,0,0,.55);
+  }
+  .workflow-dialog-head{
+    position:sticky; top:0; z-index:2;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:14px 16px;
+    background:#111214;
+    border-bottom:1px solid #292c31;
+  }
+  .workflow-dialog-head h3{margin:0;font-size:13px;letter-spacing:.07em;text-transform:uppercase}
+  .workflow-close{
+    border:1px solid #383b42;background:#17181b;color:#fff;
+    width:30px;height:30px;border-radius:8px;cursor:pointer;
+  }
+  .workflow-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    padding:14px;
+  }
+  .workflow-option{
+    text-align:left;
+    border:1px solid #2f3238;
+    background:#0d0e10;
+    color:#e6e8eb;
+    border-radius:12px;
+    padding:12px;
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .workflow-option:hover{
+    border-color:#626772;
+    background:#15171a;
+    transform:translateY(-1px);
+  }
+  .workflow-option b{display:block;font-size:12px;margin-bottom:5px}
+  .workflow-option small{display:block;color:#969ca6;line-height:1.4}
+  .workflow-category{
+    grid-column:1/-1;
+    margin:6px 2px 0;
+    color:#8e949e;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+  .doc .workflow-doc{
+    border-left:3px solid #4b4f58;
+    padding:8px 12px;
+    background:#111214;
+    border-radius:0 9px 9px 0;
+    margin:8px 0 14px;
+  }
+  .doc .workflow-doc strong{color:#fff}
+  @media(max-width:680px){
+    .workflow-grid{grid-template-columns:1fr}
+    .section-head-actions{width:100%;justify-content:flex-start}
+  }
+
+  @media(max-width:1050px){
+    .workspace{grid-template-columns:1fr}
+    .left{border-right:0;border-bottom:1px solid var(--line)}
+    .right{min-height:70vh}
+    .preview-head{top:69px}
+  }
+  @media(max-width:680px){
+    .grid2,.grid3{grid-template-columns:1fr}
+    .topbar{align-items:flex-start}
+    .doc{padding:22px 18px 50px}
+    .brand p{display:none}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .topbar,.left,.preview-head{display:none!important}
+    .workspace{display:block}
+    .right{display:block;background:#fff}
+    .doc{padding:0;overflow:visible}
+    .doc p,.doc ul,.doc .meta{color:#333}
+    .doc h2{border-color:#ccc}
+    .doc .flow{background:#f7f7f7;border-color:#ccc;color:#111}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">S</div>
+      <div>
+        <h1>Slate Design Foundation Builder</h1>
+        <p>Define → document → lock → integrate</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="saveBtn">Save Draft</button>
+      <button class="btn" id="copyBtn">Copy Doc</button>
+      <button class="btn" id="mdBtn">Download .md</button>
+      <button class="btn" id="printBtn">Print / PDF</button>
+      <button class="btn danger" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="left">
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>01 · Identity</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="0" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="0">+ WORKFLOW TYPE</button><span>What are you designing?</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="0"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Design / App Name</label>
+              <input data-key="name" placeholder="e.g. Slate Notes" />
+            </div>
+            <div class="field">
+              <label>Design Version</label>
+              <input data-key="version" placeholder="e.g. v1.0 / D3" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label>Owner / Project</label>
+              <input data-key="owner" value="Slate" />
+            </div>
+            <div class="field">
+              <label>Design Maturity</label>
+              <select data-key="maturity">
+                <option>D0 — Idea</option>
+                <option>D1 — Wireframe</option>
+                <option>D2 — Visual Prototype</option>
+                <option selected>D3 — Interactive Prototype</option>
+                <option>D4 — Approved Design</option>
+                <option>D5 — Slate Integrated</option>
+                <option>D6 — Real Data</option>
+                <option>D7 — Verified</option>
+                <option>D8 — Production</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Purpose <span class="hint">What does this app/window exist to do?</span></label>
+            <textarea data-key="purpose" placeholder="Describe the purpose in plain language..."></textarea>
+          </div>
+          <div class="field">
+            <label>User Goal</label>
+            <textarea data-key="userGoal" placeholder="What should the user be able to accomplish?"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>02 · Base + Reference</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="1" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="1">+ WORKFLOW TYPE</button><span>Define the source of truth</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="1"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="field">
+            <label>Authoritative Base</label>
+            <input data-key="base" placeholder="Path, file, current build, prototype version..." />
+          </div>
+          <div class="field">
+            <label>Reference</label>
+            <textarea data-key="reference" placeholder="Screenshot, visual reference, existing app, design inspiration..."></textarea>
+          </div>
+          <div class="field">
+            <label>Design Direction</label>
+            <textarea data-key="direction" placeholder="Visual language, density, mood, geometry, typography, etc."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>03 · Layout</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="2" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="2">+ WORKFLOW TYPE</button><span>Describe relationships, not only pixels</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="2"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="field">
+            <label>Main View</label>
+            <textarea data-key="mainView" placeholder="What is the primary workspace or hero area?"></textarea>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label>Panels / Regions</label>
+              <textarea data-key="panels" placeholder="Left rail&#10;Center workspace&#10;Right inspector..."></textarea>
+            </div>
+            <div class="field">
+              <label>Tabs</label>
+              <textarea data-key="tabs" placeholder="Overview&#10;Workflow&#10;Settings..."></textarea>
+            </div>
+          </div>
+          <div class="field">
+            <label>Layout Relationships</label>
+            <textarea data-key="layout" placeholder="Toolbar → top&#10;Navigation → left&#10;Inspector → right&#10;Graph → beside telemetry"></textarea>
+          </div>
+          <div class="grid3">
+            <div class="field"><label>Default Width</label><input data-key="width" placeholder="e.g. 1200px" /></div>
+            <div class="field"><label>Default Height</label><input data-key="height" placeholder="e.g. 760px" /></div>
+            <div class="field"><label>Minimum Size</label><input data-key="minSize" placeholder="e.g. 720 × 480" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>04 · Controls + Data</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="3" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="3">+ WORKFLOW TYPE</button><span>What exists inside the design?</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="3"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Main Controls</label>
+              <textarea data-key="controls" placeholder="Buttons, filters, search, sliders, menus..."></textarea>
+            </div>
+            <div class="field">
+              <label>Displayed Data</label>
+              <textarea data-key="data" placeholder="Files, tasks, AI output, metrics, state..."></textarea>
+            </div>
+          </div>
+          <div class="field">
+            <label>Primary Actions</label>
+            <textarea data-key="actions" placeholder="Create&#10;Open&#10;Run&#10;Save&#10;Publish..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>05 · Lock + Change</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="4" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="4">+ WORKFLOW TYPE</button><span>Protect working design</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="4"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="grid2">
+            <div class="field">
+              <label>LOCKED — Do Not Change</label>
+              <textarea data-key="locked" placeholder="Tabs&#10;Typography&#10;Existing resize behavior..."></textarea>
+            </div>
+            <div class="field">
+              <label>CHANGE — Current Scope Only</label>
+              <textarea data-key="change" placeholder="Inspector width&#10;Header alignment..."></textarea>
+            </div>
+          </div>
+          <div class="mini">
+            Slate rule: preserve the authoritative base. Make the smallest possible modification and compare against the reference before promoting the result.
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>06 · Interaction Contract</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="5" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="5">+ WORKFLOW TYPE</button><span>Input → Result</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="5"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="field">
+            <label>Interaction Rules</label>
+            <textarea data-key="interactions" placeholder="Click window → bring to front&#10;Drag title bar → move window&#10;Double-click node → open inspector&#10;Escape → close temporary overlay"></textarea>
+          </div>
+          <div class="field">
+            <label>Keyboard / Context Actions</label>
+            <textarea data-key="keyboard" placeholder="Ctrl+K → search&#10;Right-click → contextual menu..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>07 · Responsive / Size States</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="6" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="6">+ WORKFLOW TYPE</button><span>How the design changes with space</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="6"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="grid2">
+            <div class="field"><label>Small</label><textarea data-key="small" placeholder="Compact state..."></textarea></div>
+            <div class="field"><label>Medium</label><textarea data-key="medium" placeholder="Normal state..."></textarea></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Large</label><textarea data-key="large" placeholder="Expanded state..."></textarea></div>
+            <div class="field"><label>Full Screen</label><textarea data-key="fullscreen" placeholder="Full workspace state..."></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>08 · Data States</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="7" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="7">+ WORKFLOW TYPE</button><span>Design all runtime conditions</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="7"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="grid2">
+            <div class="field"><label>Loading</label><textarea data-key="loading" placeholder="What should loading look like?"></textarea></div>
+            <div class="field"><label>Ready</label><textarea data-key="ready" placeholder="Normal working state..."></textarea></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Empty</label><textarea data-key="empty" placeholder="No data / no items state..."></textarea></div>
+            <div class="field"><label>Error / Offline</label><textarea data-key="error" placeholder="Error, unavailable, disconnected..."></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>09 · Hosting + Integration</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="8" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="8">+ WORKFLOW TYPE</button><span>Keep design separate from host</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="8"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="split-title">
+            <strong>Preferred Host Mode</strong>
+            <span class="kbd">embedded | native | auto</span>
+          </div>
+          <div class="chips" id="hostChips">
+            <div class="chip active" data-value="embedded">Embedded</div>
+            <div class="chip" data-value="native">Native Electron</div>
+            <div class="chip" data-value="auto">Auto</div>
+          </div>
+          <input type="hidden" data-key="hostMode" value="embedded" />
+          <div style="height:12px"></div>
+          <div class="field">
+            <label>Slate Integrations</label>
+            <textarea data-key="integrations" placeholder="Window Registry&#10;Capability Registry&#10;Slate AI&#10;File Browser&#10;Shared backend..."></textarea>
+          </div>
+          <div class="field">
+            <label>Real Data / Capability Sources</label>
+            <textarea data-key="sources" placeholder="Local files, Google Drive, Shopify, API, runtime service..."></textarea>
+          </div>
+          <div class="field">
+            <label>Integration Rules / Boundaries</label>
+            <textarea data-key="boundaries" placeholder="No Electron code in app UI&#10;Do not create duplicate state authorities..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed">
+        <div class="section-head">
+          <div class="section-title-wrap"><button class="section-toggle" type="button" aria-label="Toggle section" aria-expanded="true">⌄</button><h2>10 · Validation</h2></div><div class="section-head-actions"><span class="workflow-badge" data-workflow-badge="9" style="display:none"></span><button class="workflow-btn" type="button" data-workflow-open="9">+ WORKFLOW TYPE</button><span>What proves the design is complete?</span></div>
+        </div>
+<div class="workflow-summary" data-workflow-summary="9"><strong>Workflow Type</strong><span></span></div>
+        <div class="section-body">
+          <div class="field">
+            <label>Acceptance / Validation Checks</label>
+            <textarea data-key="validation" placeholder="Correct visual layout&#10;Resize works&#10;No overflow&#10;No console errors&#10;Existing functionality preserved&#10;Matches approved prototype"></textarea>
+          </div>
+          <div class="field">
+            <label>Known Risks / Open Questions</label>
+            <textarea data-key="risks" placeholder="What still needs investigation or proof?"></textarea>
+          </div>
+          <div class="field">
+            <label>Next Design Step</label>
+            <textarea data-key="next" placeholder="What is the next allowed step after this document?"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="right">
+      <div class="preview-head">
+        <h2>Foundation Document Preview</h2>
+        <div class="status" id="saveStatus">Live preview</div>
+      </div>
+      <div class="doc">
+        <article id="docPreview"></article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="workflow-modal" id="workflowModal" aria-hidden="true">
+  <div class="workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="workflowModalTitle">
+    <div class="workflow-dialog-head">
+      <h3 id="workflowModalTitle">Add Workflow Type</h3>
+      <button class="workflow-close" id="workflowClose" type="button">×</button>
+    </div>
+    <div class="workflow-grid" id="workflowGrid"></div>
+  </div>
+</div>
+
+<script>
+const inputs = [...document.querySelectorAll('[data-key]')];
+const preview = document.getElementById('docPreview');
+const saveStatus = document.getElementById('saveStatus');
+const STORAGE_KEY = 'slate_design_foundation_builder_v1';
+
+function val(key){
+  const el = document.querySelector(`[data-key="${key}"]`);
+  return (el?.value || '').trim();
+}
+function lines(text){
+  return text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+}
+function bullets(text){
+  const a = lines(text);
+  return a.length ? '<ul>' + a.map(x=>`<li>${escapeHtml(x)}</li>`).join('') + '</ul>' : '<p>Not defined.</p>';
+}
+function escapeHtml(s=''){
+  return s.replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[c]));
+}
+function p(text){
+  return text ? `<p>${escapeHtml(text).replace(/\n/g,'<br>')}</p>` : '<p>Not defined.</p>';
+}
+function buildDocHtml(){
+  const name = val('name') || 'Untitled Slate Design';
+  const version = val('version') || 'Unversioned';
+  const maturity = val('maturity');
+  preview.innerHTML = `
+    <h1>${escapeHtml(name)}</h1>
+    <div class="meta">Slate Design Foundation Document · ${escapeHtml(version)} · ${escapeHtml(maturity)}</div>
+
+    <h2>1. Design Identity</h2>${workflowDocBlock(0)}
+    <h3>Purpose</h3>${p(val('purpose'))}
+    <h3>User Goal</h3>${p(val('userGoal'))}
+    <p><strong>Owner / Project:</strong> ${escapeHtml(val('owner') || 'Slate')}</p>
+    <p><strong>Design Maturity:</strong> ${escapeHtml(maturity)}</p>
+
+    <h2>2. Authoritative Base + Reference</h2>${workflowDocBlock(1)}
+    <h3>Authoritative Base</h3>${p(val('base'))}
+    <h3>Reference</h3>${p(val('reference'))}
+    <h3>Design Direction</h3>${p(val('direction'))}
+
+    <h2>3. Layout Foundation</h2>${workflowDocBlock(2)}
+    <h3>Main View</h3>${p(val('mainView'))}
+    <h3>Panels / Regions</h3>${bullets(val('panels'))}
+    <h3>Tabs</h3>${bullets(val('tabs'))}
+    <h3>Layout Relationships</h3>${bullets(val('layout'))}
+    <p><strong>Default Size:</strong> ${escapeHtml(val('width') || 'Not defined')} × ${escapeHtml(val('height') || 'Not defined')}</p>
+    <p><strong>Minimum Size:</strong> ${escapeHtml(val('minSize') || 'Not defined')}</p>
+
+    <h2>4. Controls, Data + Actions</h2>${workflowDocBlock(3)}
+    <h3>Main Controls</h3>${bullets(val('controls'))}
+    <h3>Displayed Data</h3>${bullets(val('data'))}
+    <h3>Primary Actions</h3>${bullets(val('actions'))}
+
+    <h2>5. Design Lock Contract</h2>${workflowDocBlock(4)}
+    <h3>LOCKED — Do Not Change</h3>${bullets(val('locked'))}
+    <h3>CHANGE — Current Scope Only</h3>${bullets(val('change'))}
+    <div class="flow">REFERENCE
+↓
+LOCK
+↓
+SURGICAL PATCH
+↓
+RENDER
+↓
+COMPARE
+↓
+PROMOTE WORKING VERSION</div>
+
+    <h2>6. Interaction Contract</h2>${workflowDocBlock(5)}
+    <h3>Input → Result Rules</h3>${bullets(val('interactions'))}
+    <h3>Keyboard / Context Actions</h3>${bullets(val('keyboard'))}
+
+    <h2>7. Responsive / Size States</h2>${workflowDocBlock(6)}
+    <h3>Small</h3>${p(val('small'))}
+    <h3>Medium</h3>${p(val('medium'))}
+    <h3>Large</h3>${p(val('large'))}
+    <h3>Full Screen</h3>${p(val('fullscreen'))}
+
+    <h2>8. Data / Runtime States</h2>${workflowDocBlock(7)}
+    <h3>Loading</h3>${p(val('loading'))}
+    <h3>Ready</h3>${p(val('ready'))}
+    <h3>Empty</h3>${p(val('empty'))}
+    <h3>Error / Offline</h3>${p(val('error'))}
+
+    <h2>9. Slate Hosting + Integration</h2>${workflowDocBlock(8)}
+    <p><strong>Preferred Host Mode:</strong> <code>${escapeHtml(val('hostMode') || 'embedded')}</code></p>
+    <h3>Slate Integrations</h3>${bullets(val('integrations'))}
+    <h3>Real Data / Capability Sources</h3>${bullets(val('sources'))}
+    <h3>Integration Rules / Boundaries</h3>${bullets(val('boundaries'))}
+
+    <h2>10. Validation Contract</h2>${workflowDocBlock(9)}
+    <h3>Acceptance / Validation Checks</h3>${bullets(val('validation'))}
+    <h3>Known Risks / Open Questions</h3>${bullets(val('risks'))}
+    <h3>Next Allowed Design Step</h3>${p(val('next'))}
+
+    <h2>11. Slate Design Process</h2>
+    <div class="flow">IDEA
+↓
+REFERENCE
+↓
+PROTOTYPE
+↓
+VISUAL REVIEW
+↓
+LOCK WORKING ELEMENTS
+↓
+SURGICAL DESIGN ITERATION
+↓
+INTERACTION DESIGN
+↓
+SIZE / RESPONSIVE STATES
+↓
+FREEZE APPROVED VERSION
+↓
+SLATE INTEGRATION
+↓
+REAL DATA / CAPABILITIES
+↓
+RUNTIME TEST
+↓
+VISUAL VERIFICATION
+↓
+PRODUCTION</div>
+
+    <h2>12. Design Maturity Scale</h2>
+    <div class="flow">D0 — IDEA
+D1 — WIREFRAME
+D2 — VISUAL PROTOTYPE
+D3 — INTERACTIVE PROTOTYPE
+D4 — APPROVED DESIGN
+D5 — SLATE INTEGRATED
+D6 — REAL DATA
+D7 — VERIFIED
+D8 — PRODUCTION</div>
+  `;
+}
+function buildMarkdown(){
+  const name = val('name') || 'Untitled Slate Design';
+  const bulletText = k => {
+    const a = lines(val(k)); return a.length ? a.map(x=>`- ${x}`).join('\n') : '- Not defined';
+  };
+  const workflowMd = idx => {
+    const w = sectionWorkflows[String(idx)];
+    return w ? `\n**Workflow Type:** ${w.name}  \n${w.desc}\n` : '';
+  };
+  return `# ${name}
+
+**Document:** Slate Design Foundation Document  
+**Version:** ${val('version') || 'Unversioned'}  
+**Owner / Project:** ${val('owner') || 'Slate'}  
+**Design Maturity:** ${val('maturity')}
+
+## 1. Design Identity
+${workflowMd(0)}
+
+### Purpose
+${val('purpose') || 'Not defined.'}
+
+### User Goal
+${val('userGoal') || 'Not defined.'}
+
+## 2. Authoritative Base + Reference
+${workflowMd(1)}
+
+### Authoritative Base
+${val('base') || 'Not defined.'}
+
+### Reference
+${val('reference') || 'Not defined.'}
+
+### Design Direction
+${val('direction') || 'Not defined.'}
+
+## 3. Layout Foundation
+${workflowMd(2)}
+
+### Main View
+${val('mainView') || 'Not defined.'}
+
+### Panels / Regions
+${bulletText('panels')}
+
+### Tabs
+${bulletText('tabs')}
+
+### Layout Relationships
+${bulletText('layout')}
+
+**Default Width:** ${val('width') || 'Not defined'}  
+**Default Height:** ${val('height') || 'Not defined'}  
+**Minimum Size:** ${val('minSize') || 'Not defined'}
+
+## 4. Controls, Data + Actions
+${workflowMd(3)}
+
+### Main Controls
+${bulletText('controls')}
+
+### Displayed Data
+${bulletText('data')}
+
+### Primary Actions
+${bulletText('actions')}
+
+## 5. Design Lock Contract
+${workflowMd(4)}
+
+### LOCKED — Do Not Change
+${bulletText('locked')}
+
+### CHANGE — Current Scope Only
+${bulletText('change')}
+
+\`\`\`text
+REFERENCE
+↓
+LOCK
+↓
+SURGICAL PATCH
+↓
+RENDER
+↓
+COMPARE
+↓
+PROMOTE WORKING VERSION
+\`\`\`
+
+## 6. Interaction Contract
+${workflowMd(5)}
+
+### Input → Result Rules
+${bulletText('interactions')}
+
+### Keyboard / Context Actions
+${bulletText('keyboard')}
+
+## 7. Responsive / Size States
+${workflowMd(6)}
+
+### Small
+${val('small') || 'Not defined.'}
+
+### Medium
+${val('medium') || 'Not defined.'}
+
+### Large
+${val('large') || 'Not defined.'}
+
+### Full Screen
+${val('fullscreen') || 'Not defined.'}
+
+## 8. Data / Runtime States
+${workflowMd(7)}
+
+### Loading
+${val('loading') || 'Not defined.'}
+
+### Ready
+${val('ready') || 'Not defined.'}
+
+### Empty
+${val('empty') || 'Not defined.'}
+
+### Error / Offline
+${val('error') || 'Not defined.'}
+
+## 9. Slate Hosting + Integration
+${workflowMd(8)}
+
+**Preferred Host Mode:** ${val('hostMode') || 'embedded'}
+
+### Slate Integrations
+${bulletText('integrations')}
+
+### Real Data / Capability Sources
+${bulletText('sources')}
+
+### Integration Rules / Boundaries
+${bulletText('boundaries')}
+
+## 10. Validation Contract
+${workflowMd(9)}
+
+### Acceptance / Validation Checks
+${bulletText('validation')}
+
+### Known Risks / Open Questions
+${bulletText('risks')}
+
+### Next Allowed Design Step
+${val('next') || 'Not defined.'}
+
+## 11. Slate Design Process
+
+\`\`\`text
+IDEA
+↓
+REFERENCE
+↓
+PROTOTYPE
+↓
+VISUAL REVIEW
+↓
+LOCK WORKING ELEMENTS
+↓
+SURGICAL DESIGN ITERATION
+↓
+INTERACTION DESIGN
+↓
+SIZE / RESPONSIVE STATES
+↓
+FREEZE APPROVED VERSION
+↓
+SLATE INTEGRATION
+↓
+REAL DATA / CAPABILITIES
+↓
+RUNTIME TEST
+↓
+VISUAL VERIFICATION
+↓
+PRODUCTION
+\`\`\`
+
+## 12. Design Maturity Scale
+
+\`\`\`text
+D0 — IDEA
+D1 — WIREFRAME
+D2 — VISUAL PROTOTYPE
+D3 — INTERACTIVE PROTOTYPE
+D4 — APPROVED DESIGN
+D5 — SLATE INTEGRATED
+D6 — REAL DATA
+D7 — VERIFIED
+D8 — PRODUCTION
+\`\`\`
+`;
+}
+function saveDraft(){
+  const data = {};
+  inputs.forEach(i=>data[i.dataset.key]=i.value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  saveStatus.textContent = 'Draft saved locally';
+  setTimeout(()=>saveStatus.textContent='Live preview',1500);
+}
+function loadDraft(){
+  try{
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    inputs.forEach(i=>{
+      if(Object.prototype.hasOwnProperty.call(data,i.dataset.key)) i.value=data[i.dataset.key];
+    });
+    const host = val('hostMode') || 'embedded';
+    document.querySelectorAll('#hostChips .chip').forEach(c=>c.classList.toggle('active',c.dataset.value===host));
+  }catch{}
+}
+function download(name, text, type='text/plain'){
+  const blob = new Blob([text], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),800);
+}
+inputs.forEach(i=>i.addEventListener('input',buildDocHtml));
+inputs.forEach(i=>i.addEventListener('change',buildDocHtml));
+
+document.getElementById('hostChips').addEventListener('click',e=>{
+  const chip=e.target.closest('.chip'); if(!chip)return;
+  document.querySelectorAll('#hostChips .chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelector('[data-key="hostMode"]').value=chip.dataset.value;
+  buildDocHtml();
+});
+
+document.getElementById('saveBtn').addEventListener('click',saveDraft);
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  await navigator.clipboard.writeText(buildMarkdown());
+  saveStatus.textContent='Document copied';
+  setTimeout(()=>saveStatus.textContent='Live preview',1500);
+});
+document.getElementById('mdBtn').addEventListener('click',()=>{
+  const slug=(val('name')||'slate-design').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  download(`${slug}-foundation.md`, buildMarkdown(), 'text/markdown');
+});
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!confirm('Clear all fields and remove the saved local draft?'))return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(workflowStorageKey());
+  sectionWorkflows = {};
+  renderWorkflowAssignments();
+  inputs.forEach(i=>{
+    if(i.tagName==='SELECT') i.selectedIndex=3;
+    else if(i.dataset.key==='owner') i.value='Slate';
+    else if(i.dataset.key==='hostMode') i.value='embedded';
+    else i.value='';
+  });
+  document.querySelectorAll('#hostChips .chip').forEach(c=>c.classList.toggle('active',c.dataset.value==='embedded'));
+  buildDocHtml();
+});
+
+
+const WORKFLOW_TYPES = [
+  {category:'Git Branching', name:'Feature Branching', desc:'main stays deployable; create feature/* from main → work → PR → review → merge → delete.'},
+  {category:'Git Branching', name:'Git Flow', desc:'main for releases, develop for integration, with feature/*, release/*, and hotfix/* branch rules.'},
+  {category:'Git Branching', name:'GitHub Flow', desc:'one long-lived main branch; short branch → PR early → review → merge → deploy.'},
+  {category:'Git Branching', name:'Trunk-Based Development', desc:'one trunk/main with direct or very short-lived branches; feature flags hide unfinished work.'},
+
+  {category:'Process / Methodology', name:'Waterfall', desc:'Requirements → Design → Implementation → Testing → Deployment → Maintenance, completed in sequence.'},
+  {category:'Process / Methodology', name:'Scrum', desc:'fixed sprints with backlog, sprint planning, standups, review, retrospective, and incremental delivery.'},
+  {category:'Process / Methodology', name:'Kanban', desc:'continuous pull board with columns, WIP limits, and flow metrics such as cycle time and throughput.'},
+  {category:'Process / Methodology', name:'Extreme Programming (XP)', desc:'pairing, TDD, continuous integration, small releases, collective ownership, and short feedback loops.'},
+
+  {category:'Solo / Indie', name:'Prototype-First', desc:'prove the core idea quickly with rough or throwaway code before investing in production architecture.'},
+  {category:'Solo / Indie', name:'Vertical Slice', desc:'build one small piece to final-quality across UI, code, art, and UX to prove the full pipeline.'},
+  {category:'Solo / Indie', name:'Iterative / Spiral', desc:'build → test → identify problems → refine → repeat, addressing highest-risk unknowns early.'},
+
+  {category:'CI / CD', name:'Continuous Integration', desc:'commit → automated build → automated tests → pass/fail feedback, with frequent merges.'},
+  {category:'CI / CD', name:'Continuous Delivery', desc:'CI passes → deploy to staging → manual approval gate → production.'},
+  {category:'CI / CD', name:'Continuous Deployment', desc:'CI passes → automatically deploy straight to production without a manual release gate.'}
+];
+
+let activeWorkflowSection = null;
+let sectionWorkflows = {};
+
+function workflowStorageKey(){
+  return STORAGE_KEY + '_workflows';
+}
+function loadWorkflows(){
+  try{
+    sectionWorkflows = JSON.parse(localStorage.getItem(workflowStorageKey()) || '{}');
+  }catch{ sectionWorkflows = {}; }
+}
+function saveWorkflows(){
+  localStorage.setItem(workflowStorageKey(), JSON.stringify(sectionWorkflows));
+}
+function renderWorkflowGrid(){
+  const grid = document.getElementById('workflowGrid');
+  if(!grid) return;
+  let last = '';
+  grid.innerHTML = '';
+  WORKFLOW_TYPES.forEach(w=>{
+    if(w.category !== last){
+      const cat = document.createElement('div');
+      cat.className='workflow-category';
+      cat.textContent=w.category;
+      grid.appendChild(cat);
+      last=w.category;
+    }
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='workflow-option';
+    btn.innerHTML=`<b>${escapeHtml(w.name)}</b><small>${escapeHtml(w.desc)}</small>`;
+    btn.addEventListener('click',()=>assignWorkflow(w));
+    grid.appendChild(btn);
+  });
+}
+function openWorkflowModal(sectionIndex){
+  activeWorkflowSection = String(sectionIndex);
+  const modal = document.getElementById('workflowModal');
+  if(!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+}
+function closeWorkflowModal(){
+  const modal = document.getElementById('workflowModal');
+  if(!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+}
+function assignWorkflow(workflow){
+  if(activeWorkflowSection == null) return;
+  sectionWorkflows[activeWorkflowSection] = workflow;
+  saveWorkflows();
+  renderWorkflowAssignments();
+  buildDocHtml();
+  closeWorkflowModal();
+}
+function renderWorkflowAssignments(){
+  document.querySelectorAll('[data-workflow-badge]').forEach(b=>{
+    const idx=b.dataset.workflowBadge;
+    const w=sectionWorkflows[idx];
+    if(w){
+      b.textContent=w.name;
+      b.style.display='inline-flex';
+    }else{
+      b.textContent='';
+      b.style.display='none';
+    }
+  });
+  document.querySelectorAll('[data-workflow-summary]').forEach(s=>{
+    const idx=s.dataset.workflowSummary;
+    const w=sectionWorkflows[idx];
+    if(w){
+      s.classList.add('visible');
+      s.querySelector('span').textContent=`${w.name} — ${w.desc}`;
+    }else{
+      s.classList.remove('visible');
+      s.querySelector('span').textContent='';
+    }
+  });
+}
+function workflowDocBlock(idx){
+  const w=sectionWorkflows[String(idx)];
+  if(!w) return '';
+  return `<div class="workflow-doc"><strong>Workflow Type:</strong> ${escapeHtml(w.name)}<br><span>${escapeHtml(w.desc)}</span></div>`;
+}
+
+renderWorkflowGrid();
+loadWorkflows();
+renderWorkflowAssignments();
+
+document.addEventListener('click',e=>{
+  const open=e.target.closest('[data-workflow-open]');
+  if(open){
+    e.stopPropagation();
+    openWorkflowModal(open.dataset.workflowOpen);
+  }
+});
+document.getElementById('workflowClose')?.addEventListener('click',closeWorkflowModal);
+document.getElementById('workflowModal')?.addEventListener('click',e=>{
+  if(e.target.id==='workflowModal') closeWorkflowModal();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeWorkflowModal();
+});
+
+// Left-side collapsible accordion sections.
+const formSections = [...document.querySelectorAll('.left .section')];
+
+function syncSectionToggle(section){
+  const button = section.querySelector('.section-toggle');
+  if(!button) return;
+  const collapsed = section.classList.contains('collapsed');
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.textContent = collapsed ? '›' : '⌄';
+}
+
+formSections.forEach((section, index)=>{
+  const head = section.querySelector('.section-head');
+  const toggle = section.querySelector('.section-toggle');
+  if(!head || !toggle) return;
+
+  syncSectionToggle(section);
+
+  head.addEventListener('click', (event)=>{
+    // Avoid accidental toggles from future interactive controls in headers.
+    if(event.target.closest('input,select,textarea,a')) return;
+
+    const willOpen = section.classList.contains('collapsed');
+
+    // Accordion behavior: only one form section stays open at a time.
+    formSections.forEach(other=>{
+      if(other !== section) {
+        other.classList.add('collapsed');
+        syncSectionToggle(other);
+      }
+    });
+
+    if(willOpen){
+      section.classList.remove('collapsed');
+    } else {
+      section.classList.add('collapsed');
+    }
+    syncSectionToggle(section);
+
+    if(willOpen){
+      setTimeout(()=>section.scrollIntoView({behavior:'smooth', block:'nearest'}), 40);
+    }
+  });
+});
+
+loadDraft();
+buildDocHtml();
+</script>
+
+
+
+</body>
+</html>

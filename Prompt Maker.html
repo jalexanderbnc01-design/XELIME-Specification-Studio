@@ -1,0 +1,1065 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Prompt Maker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Oxanium:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky status bar on top; left column is the form (mode tabs, fields, toggles, saves); right column is a sticky bracketed preview panel. Stacks to one column under 900px. */
+:root {
+  --bg: #071012;
+  --panel: #0c181a;
+  --panel-2: #112124;
+  --line: #1c3336;
+  --line-strong: #2d4f53;
+  --fg: #d9eeeb;
+  --muted: #88a6a4;
+  --accent: #3fe0c5;
+  --accent-ink: #04201b;
+  --amber: #ffb347;
+  --f-display: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eaf2f1;
+    --panel: #ffffff;
+    --panel-2: #f1f7f6;
+    --line: #c8dad8;
+    --line-strong: #9fbab7;
+    --fg: #0e2326;
+    --muted: #4d6967;
+    --accent: #007c6c;
+    --accent-ink: #ffffff;
+    --amber: #965800;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eaf2f1;
+  --panel: #ffffff;
+  --panel-2: #f1f7f6;
+  --line: #c8dad8;
+  --line-strong: #9fbab7;
+  --fg: #0e2326;
+  --muted: #4d6967;
+  --accent: #007c6c;
+  --accent-ink: #ffffff;
+  --amber: #965800;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.55 var(--f-body);
+  padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+.wrap { max-width: 1180px; margin: 0 auto; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* status bar */
+.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font: 600 15px/1 var(--f-display); letter-spacing: .16em; text-transform: uppercase; }
+.mark { width: 16px; height: 18px; border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.meter { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.segs { display: flex; gap: 3px; }
+.segs i { display: block; width: 18px; height: 6px; background: var(--line-strong); }
+.segs i.on { background: var(--accent); }
+.mtxt { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mtxt .miss { color: var(--amber); }
+.bar .btn { margin-left: auto; }
+
+.btn {
+  border: 0;
+  border-radius: 3px;
+  padding: 9px 18px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 13px/1 var(--f-display);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.btn:hover { filter: brightness(1.1); }
+.ghost {
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fg);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* layout */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 32px;
+  padding-top: 22px;
+  align-items: start;
+}
+.col { min-width: 0; }
+.intro { margin: 0 0 18px; color: var(--muted); max-width: 62ch; }
+
+.modes { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line); }
+.mode {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 14px;
+  font: 600 13px/1 var(--f-display);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: -1px;
+}
+.mode:hover { color: var(--fg); }
+.mode[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+.tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.note { margin: 12px 0 0; padding: 8px 12px; border-left: 2px solid var(--amber); background: var(--panel); color: var(--muted); font-size: 13.5px; }
+
+.field { display: grid; gap: 5px; margin-top: 20px; }
+.lbl { font: 600 12px/1.2 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.hint { margin: 0; color: var(--muted); font-size: 13.5px; }
+.field textarea, .field input, .saverow input {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 10px 12px;
+  color: var(--fg);
+  font-size: 15px;
+}
+.field textarea { resize: vertical; min-height: 44px; }
+.field textarea:focus, .field input:focus, .saverow input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+::placeholder { color: var(--muted); opacity: .75; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.chip {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+.chip:hover { border-color: var(--accent); color: var(--fg); }
+
+.sect { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.togs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tog {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  padding: 7px 12px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.tog input { accent-color: var(--accent); margin: 0; }
+.tog:has(input:checked) { border-color: var(--accent); }
+
+.saverow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.saverow input { flex: 1 1 180px; width: auto; }
+.saves { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.save { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--panel); }
+.save button { border: 0; background: transparent; padding: 6px 10px; font-size: 13px; }
+.save .load:hover { color: var(--accent); }
+.save .del { color: var(--muted); border-left: 1px solid var(--line); }
+.save .del:hover { color: var(--amber); }
+.save small { color: var(--muted); margin-left: 6px; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; }
+.empty-note { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+.fine { margin: 28px 0 0; color: var(--muted); font-size: 12.5px; }
+
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+
+/* design process picker */
+.pgroup { margin-top: 12px; }
+.pgroup .cap { display: block; margin-bottom: 6px; }
+.pchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pchip { border: 1px solid var(--line-strong); border-radius: 3px; background: transparent; color: var(--muted); padding: 6px 12px; font-size: 13px; }
+.pchip:hover { color: var(--fg); border-color: var(--accent); }
+.pchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.pcard { margin-top: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 14px; }
+.pcard p { margin: 0; font-size: 14px; }
+.pcard .pick { color: var(--muted); }
+.pcard .pick b { color: var(--amber); font-weight: 600; }
+.pstage { display: grid; gap: 4px; }
+.pstage .sl { font: 600 12px/1.2 var(--f-display); letter-spacing: .12em; text-transform: uppercase; }
+.pstage .sl span { color: var(--accent); font-family: var(--f-mono); margin-right: 8px; }
+.pstage .hint { font-size: 13px; }
+.pcard textarea, .pcard select { width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 9px 12px; color: var(--fg); font-size: 14.5px; }
+.pcard textarea { resize: vertical; min-height: 40px; }
+.pcard textarea:focus, .pcard select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+
+/* preview panel */
+.preview { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 82px); }
+.panel { position: relative; background: var(--panel); border: 1px solid var(--line); }
+.panel::before, .panel::after { content: ""; position: absolute; width: 16px; height: 16px; border: 2px solid var(--accent); pointer-events: none; }
+.panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.phead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.cap { font: 600 12px/1 var(--f-display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.styles { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+.styles button { border: 0; background: transparent; color: var(--muted); padding: 5px 11px; font-size: 12.5px; }
+.styles button + button { border-left: 1px solid var(--line-strong); }
+.styles button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+#out {
+  margin: 0;
+  padding: 16px;
+  min-height: 220px;
+  max-height: calc(100vh - 290px);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.7 var(--f-mono);
+  color: var(--fg);
+}
+#out.empty { color: var(--muted); }
+.pfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); font: 12px/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 899px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .preview { position: static; }
+  #out { max-height: 70vh; }
+}
+@media (max-width: 560px) {
+  .mtxt .long { display: none; }
+  .mode { padding: 9px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Prompt Maker</div>
+    <div class="meter" role="status" aria-live="polite">
+      <div class="segs" id="segs" aria-hidden="true"></div>
+      <span class="mtxt" id="mtxt"></span>
+    </div>
+    <button type="button" class="btn" data-copy>Copy prompt</button>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <p class="intro">Fill in the pieces a good prompt needs. The assembled prompt updates on the right and skips anything left blank.</p>
+
+      <div class="modes" id="modes" role="group" aria-label="Category group"></div>
+      <div class="cats" id="cats" role="group" aria-label="Category"></div>
+
+      <div class="tools">
+        <button type="button" class="ghost" id="btn-example">Load example</button>
+        <button type="button" class="ghost" id="btn-clear">Clear all</button>
+      </div>
+      <p class="note" id="note" hidden>This is an example. Edit any field to make it yours, or clear it to start fresh.</p>
+
+      <div id="fields"></div>
+
+      <div class="sect" id="togsect">
+        <div class="lbl">How should it work?</div>
+        <p class="hint">Each one you tick adds a line to the prompt.</p>
+        <div class="togs" id="togs"></div>
+      </div>
+
+      <div class="sect">
+        <div class="lbl">Saved prompts</div>
+        <p class="hint">Keep a setup you reuse, then load it later and change the task.</p>
+        <div class="saverow">
+          <input type="text" id="save-name" placeholder="Name this prompt" aria-label="Name for this saved prompt" autocomplete="off" maxlength="40">
+          <button type="button" class="ghost" id="btn-save">Save</button>
+        </div>
+        <div class="saves" id="saves"></div>
+        <p class="empty-note" id="saves-empty">Nothing saved yet.</p>
+      </div>
+
+      <p class="fine">Your draft and saved prompts stay in this browser only.</p>
+    </div>
+
+    <aside class="col preview" aria-label="Assembled prompt">
+      <div class="panel">
+        <div class="phead">
+          <span class="cap">Assembled prompt</span>
+          <div class="styles" id="styles" role="group" aria-label="Prompt layout">
+            <button type="button" data-style="sections">Sections</button>
+            <button type="button" data-style="xml">XML tags</button>
+            <button type="button" data-style="plain">Plain</button>
+          </div>
+        </div>
+        <pre id="out" tabindex="0"></pre>
+        <div class="pfoot">
+          <span id="counts"></span>
+          <button type="button" class="ghost" data-copy>Copy</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* ---------- content ---------- */
+  var FIELDS = {
+    context:     { label: 'Context', hint: 'What this is, why you need it, who it is for, and where it will be used.', ph: 'e.g. I am building ... for ... and it will run ...', rows: 3 },
+    task:        { label: 'Task', hint: 'The one specific thing to do right now. Smaller asks get better results.', ph: 'e.g. Build the first piece: ...', rows: 3 },
+    stack:       { label: 'Tech stack and file shape', hint: 'Languages, libraries, and how the code should be organized.', ph: 'e.g. Vanilla JS, single HTML file, no build step', single: true },
+    vibe:        { label: 'Look and feel', hint: 'Describe the experience. Real visual references help.', ph: 'e.g. Dark HUD, thin teal lines, monospace numbers, snappy motion', single: true },
+    audience:    { label: 'Audience', hint: 'Who will read this and what they already know.', ph: 'e.g. Freelancers who already use AI tools', single: true },
+    tone:        { label: 'Tone', hint: 'How it should sound.', ph: 'e.g. Friendly, direct, a little dry. No hype.', single: true },
+    scope:       { label: 'Scope and sources', hint: 'Time range, regions, and which sources to trust first.', ph: 'e.g. Last 12 months, official docs first', single: true },
+    style:       { label: 'Style', hint: 'Medium, mood, palette, and lighting.', ph: 'e.g. Cinematic concept art, volumetric light, teal and amber', single: true },
+    composition: { label: 'Composition', hint: 'Camera, framing, and what sits where.', ph: 'e.g. Wide shot, subject off-center, strong depth', single: true },
+    constraints: { label: 'Constraints', hint: 'Limits, must-haves, and things to avoid. If you do not say, it will guess.', ph: 'One per line, e.g.\nNo external libraries\nMust run at 60fps', rows: 3 },
+    format:      { label: 'Output format', hint: 'Length, structure, and level of detail.', ph: 'e.g. Just the code, no explanation', rows: 2 },
+    examples:    { label: 'Examples', hint: 'Paste a sample of what good looks like. Add what you do not want too.', ph: 'A short sample of the style or format you want', rows: 3 },
+    done:        { label: 'Done means', hint: 'How you will know it worked. Make it something you can check.', ph: 'e.g. I can drag a part, it snaps to a grid, and undo works', rows: 2 },
+    role:        { label: 'Role', hint: 'Who the AI should act as.', ph: 'e.g. Financial educator', single: true },
+    level:       { label: 'Your level', hint: 'What you already know, so the answer is pitched right.', ph: 'e.g. Complete beginner', single: true },
+    data:        { label: 'Source material', hint: 'Paste the text, numbers, or notes to work from.', ph: 'Paste it here', rows: 5 }
+  };
+
+  var MODES = {
+    code: {
+      label: 'Code / Design',
+      fields: ['context', 'task', 'stack', 'vibe', 'constraints', 'format', 'examples', 'done'],
+      slots: [['Context', ['context']], ['Task', ['task']], ['Constraints', ['constraints', 'stack']], ['Format', ['format']], ['Done check', ['done', 'examples']]],
+      chips: {
+        constraints: ['No external libraries', 'Must run at 60fps', 'Works at phone width', 'Leave hooks for saving later', 'Colors and sizes as variables at the top'],
+        format: ['Just the code, no explanation', 'Single HTML file, no build step', 'Show only the changed function', 'Outline the structure before writing code']
+      },
+      sample: {
+        f: {
+          context: 'I am adding a ship-parts inventory panel to a browser game. It is a single HTML file that I open locally.',
+          task: 'Build the inventory panel: a scrollable grid of part cards showing name, mass, and power draw. Clicking a card selects it and highlights it. Start with layout and selection only.',
+          stack: 'Vanilla JS, single HTML file, no build step, no external libraries',
+          vibe: 'Dark HUD, thin teal lines, monospace numbers, snappy 120ms transitions',
+          constraints: 'Keep state in one plain object at the top\nDefine colors and sizes as CSS variables\nMust work at phone width',
+          format: 'The complete file, no explanation',
+          examples: 'Card text like:\nHULL-A   mass 12.0 t   draw 0 kW',
+          done: 'I can see 12 sample cards, click one to select it, and the selected card is clearly highlighted.'
+        },
+        b: { plan: true }
+      }
+    },
+    general: {
+      label: 'General',
+      fields: ['context', 'task', 'constraints', 'format', 'examples', 'done'],
+      slots: [['Context', ['context']], ['Task', ['task']], ['Constraints', ['constraints']], ['Format', ['format']], ['Done check', ['done', 'examples']]],
+      chips: {
+        constraints: ['Do not invent facts', 'Say so if you are unsure', 'Keep it practical'],
+        format: ['Three bullet points', 'Short and direct', 'Explain it like I am new to this', 'Table if comparing options']
+      },
+      sample: {
+        f: {
+          context: 'I am planning a half-day workshop for 12 people who are new to 3D modeling. We have one room, laptops, and free software only.',
+          task: 'Draft a schedule for the four hours and suggest one hands-on exercise per block.',
+          constraints: 'Include two breaks\nNo prior experience assumed\nNothing that needs a paid license',
+          format: 'A table with time, activity, and what people produce',
+          done: 'Every participant leaves with one finished model.'
+        },
+        b: { ask: true }
+      }
+    },
+    write: {
+      label: 'Writing',
+      fields: ['context', 'task', 'audience', 'tone', 'constraints', 'format', 'examples', 'done'],
+      slots: [['Context', ['context']], ['Task', ['task']], ['Audience', ['audience']], ['Format', ['format']], ['Limits', ['constraints', 'tone']]],
+      chips: {
+        constraints: ['Under 150 words', 'One clear call to action', 'No buzzwords', 'Keep my voice'],
+        format: ['Give two versions', 'Subject line plus body', 'No bullet points', 'Plain language, no jargon']
+      },
+      sample: {
+        f: {
+          context: 'I am writing the launch email for a small browser tool that turns rough notes into structured prompts.',
+          task: 'Write the email announcing it.',
+          audience: 'Freelancers and hobbyists who already use AI tools',
+          tone: 'Friendly, direct, a little dry. No hype.',
+          constraints: 'Under 150 words\nOne clear call to action',
+          format: 'Subject line plus body, give two versions',
+          examples: 'Tone like: "It is a small tool. It does one thing."',
+          done: 'I can paste either version straight into my mail app.'
+        },
+        b: { alts: true }
+      }
+    },
+    research: {
+      label: 'Research',
+      fields: ['context', 'task', 'scope', 'constraints', 'format', 'done'],
+      slots: [['Context', ['context']], ['Task', ['task']], ['Scope', ['scope']], ['Format', ['format']], ['Rigor', ['constraints', 'done']]],
+      chips: {
+        constraints: ['Separate facts from opinion', 'Say when information may be out of date', 'Cite sources with links', 'Flag anything you could not verify'],
+        format: ['Summary first, then detail', 'Comparison table', 'Top three findings only']
+      },
+      sample: {
+        f: {
+          context: 'I am choosing a lightweight 3D library for a browser project that I will build alone.',
+          task: 'Compare Three.js, Babylon.js, and PlayCanvas for a solo developer.',
+          scope: 'Last 12 months of docs and release notes, official sources first',
+          constraints: 'Separate facts from opinion\nSay when information may be out of date',
+          format: 'Summary first, then a comparison table',
+          done: 'I can pick one library and state the main tradeoff.'
+        },
+        b: { critique: true }
+      }
+    },
+    image: {
+      label: 'Image',
+      behaviors: false,
+      fields: ['task', 'style', 'composition', 'constraints', 'format'],
+      over: {
+        task: { label: 'Subject', hint: 'What is in the picture, in concrete terms.', ph: 'e.g. A derelict orbital station seen through a cracked viewport', rows: 2 },
+        constraints: { label: 'Avoid', hint: 'Things that must not appear.', ph: 'e.g. No text, no logos, no people', rows: 2 },
+        format: { label: 'Size and format', hint: 'Aspect ratio and any technical needs.', ph: 'e.g. 16:9 landscape', rows: 2 }
+      },
+      slots: [['Subject', ['task']], ['Style', ['style']], ['Composition', ['composition']], ['Avoid', ['constraints']], ['Size', ['format']]],
+      chips: {
+        constraints: ['No text', 'No logos', 'No people', 'No watermark'],
+        format: ['16:9 landscape', 'Square 1:1', 'Vertical 9:16', 'Transparent background']
+      },
+      sample: {
+        f: {
+          task: 'A derelict orbital station seen through a cracked viewport, drifting past a gas giant',
+          style: 'Cinematic concept art, volumetric light, muted palette with teal and amber accents',
+          composition: 'Wide shot, viewport frame in the foreground, station off-center, strong depth',
+          constraints: 'No text, no logos, no people',
+          format: '16:9 landscape'
+        },
+        b: {}
+      }
+    }
+  };
+
+  /* ---------- more categories ---------- */
+  ['general', 'write', 'code', 'research', 'image'].forEach(function (k) { MODES[k].group = 'core'; });
+
+  var DEF_FIELDS = ['context', 'task', 'constraints', 'format', 'done'];
+  var SLOT_LABELS = { role: 'Role', context: 'Context', task: 'Task', data: 'Source', level: 'Level', audience: 'Audience', scope: 'Scope', constraints: 'Constraints', format: 'Format', done: 'Done check' };
+  var NOTE_FIN = 'For educational purposes only, not professional financial advice.';
+  var NOTE_TAX = 'For educational purposes only, not tax or legal advice.';
+  var NOTE_LEGAL = 'For general information only, not legal advice. A qualified professional should review it before anyone relies on it.';
+
+  function mk(id, label, o) {
+    var fields = o.fields || DEF_FIELDS;
+    MODES[id] = {
+      label: label,
+      group: o.group,
+      fields: fields,
+      over: o.over,
+      slots: fields.filter(function (f) { return SLOT_LABELS[f]; }).map(function (f) { return [SLOT_LABELS[f], f === 'done' ? ['done', 'examples'] : [f]]; }),
+      chips: Object.assign({ constraints: ['Do not invent facts', 'Say so if you are unsure'], format: ['Short summary first', 'Bullet points', 'Table if comparing'] }, o.chips || {}),
+      note: o.note,
+      noteLabel: o.noteLabel,
+      sample: { f: o.sample, b: o.b || {} }
+    };
+  }
+
+  var F_EDU = ['role', 'context', 'task', 'level', 'constraints', 'format', 'done'];
+  var F_SRC = ['context', 'task', 'data', 'constraints', 'format', 'done'];
+  var LBL_EDU = 'Add the educational-only note';
+
+  /* Finance & Economics */
+  mk('pfin', 'Personal Finance', { group: 'fin', fields: F_EDU, note: NOTE_FIN, noteLabel: LBL_EDU,
+    chips: { constraints: ['Use plain English', 'Define any jargon', 'Show the math', 'Use a simple analogy'], format: ['Markdown table', 'Step by step', 'Short summary first'] },
+    sample: { role: 'Financial educator', context: 'I have three credit cards and a car loan and want to pay them off faster.', task: 'Compare the debt snowball and debt avalanche methods and say who each one suits.', level: 'Complete beginner', constraints: 'Use plain English\nDefine any jargon', format: 'Markdown table of pros and cons, then a one-line summary', done: 'I can pick a method and know my first step.' } });
+  mk('invest', 'Investing & Markets', { group: 'fin', fields: F_EDU, note: NOTE_FIN, noteLabel: LBL_EDU,
+    chips: { constraints: ['Use plain English', 'Use a simple analogy', 'Explain the risks', 'Cover fees and taxes at a high level'], format: ['Comparison table', 'Short explanation, then examples', 'Glossary at the end'] },
+    sample: { role: 'Financial educator', context: 'I am 25 and just starting to save for retirement.', task: 'Explain the difference between a Traditional IRA and a Roth IRA, using a simple analogy.', level: 'Complete beginner', constraints: 'Use plain English\nExplain the risks', format: 'Short explanation, then a two-column comparison', done: 'I understand which one fits my situation best.' } });
+  mk('corp', 'Corporate Finance & Accounting', { group: 'fin', fields: ['role', 'context', 'task', 'data', 'constraints', 'format', 'done'], note: NOTE_FIN, noteLabel: LBL_EDU,
+    chips: { constraints: ['Quote figures exactly as given', 'Flag anything unclear', 'Show how each metric is calculated'], format: ['Top 3 risks', 'Summary, then guidance', 'Table of key metrics'] },
+    sample: { role: 'Equity research analyst', context: 'This is a raw text dump of a company quarterly earnings call.', task: 'Extract the top 3 risks the CEO mentioned and summarize their guidance for next year.', data: '[Paste the transcript here]', constraints: 'Quote figures exactly as given\nFlag anything unclear', format: 'Numbered list of risks, then a short guidance summary' } });
+  mk('macro', 'Macro & Global Markets', { group: 'fin', fields: F_EDU, note: NOTE_FIN, noteLabel: LBL_EDU,
+    chips: { constraints: ['Cover short and long term', 'Use a real-world example', 'Separate cause from correlation'], format: ['Cause-and-effect list', 'Short explanation, then a timeline'] },
+    sample: { role: 'Economics teacher', task: 'Explain how a rise in interest rates affects inflation, currency exchange rates, and stock markets.', level: 'Curious beginner', constraints: 'Cover short and long term\nUse one real-world example', format: 'Short explanation, then a cause-and-effect list' } });
+  mk('tax', 'Tax & Regulatory', { group: 'fin', fields: ['role', 'context', 'task', 'scope', 'level', 'constraints', 'format', 'done'], note: NOTE_TAX, noteLabel: LBL_EDU,
+    over: { scope: { label: 'Jurisdiction and year', hint: 'Country, state or region, and the tax year.', ph: 'e.g. United States, federal, current tax year' } },
+    chips: { constraints: ['General overview only', 'Point out where a professional is needed', 'Use plain English'], format: ['Checklist', 'Comparison table', 'Short summary first'] },
+    sample: { role: 'Tax educator', task: 'Give a general overview of tax deductions versus tax credits and how filing status changes them.', scope: 'United States, federal, current tax year', level: 'Beginner', constraints: 'General overview only\nPoint out where a professional is needed', format: 'Short explanation, then a comparison table' } });
+  mk('fintech', 'Fintech & Digital Assets', { group: 'fin', fields: F_EDU, note: NOTE_FIN, noteLabel: LBL_EDU,
+    chips: { constraints: ['Define every term the first time', 'Use a simple analogy', 'Explain the risks'], format: ['Glossary at the end', 'Step by step', 'Short summary first'] },
+    sample: { role: 'Technology educator', task: 'Explain how blockchain works and what DeFi means, in plain terms.', level: 'Complete beginner', constraints: 'Define every term the first time\nExplain the risks', format: 'Short explanation, then a glossary of five terms' } });
+
+  /* Business & Professional */
+  mk('mkt', 'Marketing & SEO', { group: 'biz', fields: ['context', 'task', 'audience', 'tone', 'constraints', 'format', 'done'],
+    chips: { constraints: ['Include target keywords', 'Under 150 words', 'One clear call to action'], format: ['Three variations', 'Headline plus body', 'Content calendar table'] },
+    sample: { context: 'I run a small studio that sells 3D asset packs.', task: 'Write three ad copy variations for the new pack launch.', audience: 'Indie game developers', tone: 'Confident, specific, no hype', constraints: 'Include the keyword "low-poly assets"\nOne clear call to action', format: 'Three variations, each with a headline and body' } });
+  mk('strat', 'Business Strategy', { group: 'biz', fields: ['context', 'task', 'scope', 'constraints', 'format', 'done'],
+    over: { scope: { label: 'Time frame and market', hint: 'The period covered and the market or segment.', ph: 'e.g. Next 12 months, local services' } },
+    chips: { constraints: ['Be specific, not generic', 'Flag assumptions'], format: ['SWOT table', 'One-page plan outline', 'Meeting agenda with timings', 'Milestones and owners'] },
+    sample: { context: 'I am planning a small consultancy and want a realistic first-year plan.', task: 'Do a SWOT analysis and outline the first-year plan.', scope: 'Next 12 months, professional services', constraints: 'Be specific, not generic\nFlag assumptions', format: 'SWOT table, then a one-page plan outline' } });
+  mk('legal', 'Legal & Compliance', { group: 'biz', fields: ['context', 'task', 'scope', 'constraints', 'format', 'done'], note: NOTE_LEGAL, noteLabel: 'Add the human-review note',
+    over: { scope: { label: 'Jurisdiction', hint: 'The country or state whose rules apply.', ph: 'e.g. State of Ohio, United States' } },
+    chips: { constraints: ['Plain English', 'Flag risky clauses', 'Flag clauses that need a lawyer'], format: ['Checklist', 'Clause-by-clause summary', 'Draft with notes'] },
+    sample: { context: 'I am a freelancer starting work with a new client.', task: 'Draft an outline of a plain service agreement covering scope, payment, revisions, and ownership.', scope: 'United States', constraints: 'Plain English\nFlag clauses that need a lawyer', format: 'Outline with a short note under each clause' } });
+  mk('hr', 'Human Resources', { group: 'biz', fields: ['context', 'task', 'audience', 'tone', 'constraints', 'format', 'done'],
+    chips: { constraints: ['Avoid jargon', 'No unnecessary requirements', 'Use inclusive language'], format: ['Job description', 'Numbered interview questions', 'Onboarding checklist'] },
+    sample: { context: 'We are a ten-person studio hiring our first junior artist.', task: 'Write a job description and five interview questions.', audience: 'Early-career 3D artists', tone: 'Warm and clear', constraints: 'Avoid jargon\nNo unnecessary requirements', format: 'Job description, then numbered interview questions' } });
+
+  /* Creative & Entertainment */
+  mk('story', 'Storytelling & Fiction', { group: 'cre', fields: ['context', 'task', 'style', 'tone', 'constraints', 'format', 'examples', 'done'],
+    over: { style: { label: 'Genre', hint: 'Genre and subgenre.', ph: 'e.g. Hard science fiction' } },
+    chips: { constraints: ['Show, do not tell', 'No cliches', 'Keep the point of view consistent'], format: ['One scene', 'Outline', 'Character profile', 'Dialogue only'] },
+    sample: { context: 'A series about a crew living inside a failing orbital habitat.', task: 'Write the opening scene where the crew finds the first sign of the failure.', style: 'Hard science fiction', tone: 'Tense and quiet', constraints: 'Show, do not tell\nThird person, past tense', format: 'One scene, about 400 words' } });
+  mk('persona', 'Roleplay & Persona', { group: 'cre', fields: ['role', 'context', 'task', 'tone', 'constraints', 'format', 'done'],
+    over: { role: { label: 'Character or expert', hint: 'Who the AI should be.', ph: 'e.g. Senior software engineer reviewing my code' } },
+    chips: { constraints: ['Stay in character', 'Break character only if I ask', 'Push back when I am wrong'], format: ['One question at a time', 'Short replies', 'Give feedback at the end'] },
+    sample: { role: 'Senior software engineer', context: 'I am practicing for a code review at work.', task: 'Review the plan I describe next and ask hard questions.', tone: 'Direct but fair', constraints: 'Stay in character\nPush back when I am wrong', format: 'One question at a time' } });
+  mk('music', 'Music & Audio', { group: 'cre', fields: ['context', 'task', 'style', 'tone', 'constraints', 'format', 'done'],
+    over: { style: { label: 'Genre and sound', hint: 'Genre, tempo, and instruments.', ph: 'e.g. Slow trip-hop, sparse drums' } },
+    chips: { constraints: ['Original lyrics only', 'Simple rhyme scheme', 'Do not copy existing songs'], format: ['Lyrics with section labels', 'Chord progression', 'Production checklist'] },
+    sample: { context: 'I am writing a song about leaving a city at night.', task: 'Write the first verse and chorus.', style: 'Slow trip-hop, sparse drums', tone: 'Wistful', constraints: 'Original lyrics only\nSimple rhyme scheme', format: 'Lyrics with section labels' } });
+  mk('game', 'Gaming', { group: 'cre', fields: ['context', 'task', 'style', 'constraints', 'format', 'done'],
+    over: { style: { label: 'Setting and tone', hint: 'The world and the mood.', ph: 'e.g. Gritty space frontier' } },
+    chips: { constraints: ['Keep each session self-contained', 'Simple rules', 'Give the players real choices'], format: ['Campaign outline', 'NPC profiles', 'Rules and mechanics', 'Random tables'] },
+    sample: { context: 'A tabletop RPG for four players, one evening per session.', task: 'Create a campaign outline with three NPCs and a core mechanic for repairing the ship.', style: 'Gritty space frontier', constraints: 'Keep each session self-contained\nSimple rules', format: 'Outline, then NPC profiles' } });
+
+  /* Education & Learning */
+  mk('tutor', 'Tutoring & Explanation', { group: 'edu', fields: F_EDU,
+    chips: { constraints: ['Use a simple analogy', 'Ask me questions as you go', 'Check my understanding at the end'], format: ['Short explanation, then practice questions', 'Step by step', 'Socratic questions'] },
+    sample: { role: 'Patient tutor', task: 'Explain how electricity flows through a circuit.', level: 'Like I am 12', constraints: 'Use one analogy\nCheck my understanding at the end', format: 'Short explanation, then three practice questions' } });
+  mk('quiz', 'Assessment & Quizzes', { group: 'edu', fields: ['context', 'task', 'data', 'level', 'constraints', 'format', 'done'],
+    chips: { constraints: ['Mix easy and hard', 'Include answers and short explanations', 'Only use the material I pasted'], format: ['Multiple choice', 'Flashcards', 'Study guide', 'Answer key at the end'] },
+    sample: { context: 'I am studying for a short test.', task: 'Make a quiz from the notes below.', data: '[Paste your notes here]', level: 'Intermediate', constraints: 'Mix easy and hard\nInclude answers and short explanations', format: 'Ten multiple-choice questions, then a flashcard list' } });
+  mk('acad', 'Academic', { group: 'edu', fields: ['context', 'task', 'scope', 'constraints', 'format', 'done'],
+    over: { scope: { label: 'Field and level', hint: 'The subject area and the level of the work.', ph: 'e.g. Undergraduate, environmental science' } },
+    chips: { constraints: ['Do not invent citations', 'Mark claims that need a source'], format: ['Thesis outline', 'Citation list (APA)', 'Literature synthesis'] },
+    sample: { context: 'I am writing a paper on urban heat islands.', task: 'Outline the thesis and main sections.', scope: 'Undergraduate, environmental science', constraints: 'Do not invent citations\nMark claims that need a source', format: 'Headings with one line under each' } });
+
+  /* Productivity & Data */
+  mk('summ', 'Summarization', { group: 'prod', fields: F_SRC,
+    chips: { constraints: ['Only use what is in the text', 'Keep names and dates exact'], format: ['TL;DR in three lines', 'Key points', 'Action items with owners', 'Decisions made'] },
+    sample: { context: 'These are notes from a team meeting.', task: 'Summarize the meeting and list the action items.', data: '[Paste the transcript or notes here]', constraints: 'Only use what is in the text', format: 'TL;DR, then action items with owners' } });
+  mk('trans', 'Translation & Localization', { group: 'prod', fields: ['context', 'task', 'data', 'scope', 'tone', 'constraints', 'format', 'done'],
+    over: { scope: { label: 'From and to', hint: 'Source and target language, plus the region if it matters.', ph: 'e.g. English to Mexican Spanish' } },
+    chips: { constraints: ['Keep idioms natural', 'Keep the formatting', 'Note anything untranslatable'], format: ['Translation only', 'Translation, then notes', 'Two options for tricky phrases'] },
+    sample: { context: 'This is a short message to a customer.', task: 'Translate it and keep the tone.', data: '[Paste the text here]', scope: 'English to Mexican Spanish', tone: 'Warm and polite', constraints: 'Keep idioms natural\nNote anything untranslatable', format: 'Translation only, then a short notes list' } });
+  mk('fmtc', 'Formatting & Conversion', { group: 'prod', fields: F_SRC,
+    chips: { constraints: ['Do not change the content', 'Keep the original order', 'Return only the result'], format: ['JSON', 'CSV with a header row', 'Markdown table', 'Valid YAML'] },
+    sample: { context: 'These are messy notes copied from a spreadsheet.', task: 'Convert the text below into a clean table.', data: '[Paste the text here]', constraints: 'Do not change the content\nReturn only the result', format: 'CSV with a header row' } });
+  mk('extr', 'Extraction', { group: 'prod', fields: F_SRC,
+    chips: { constraints: ['Only extract what is stated', 'Use null when a value is missing', 'Keep exact wording'], format: ['JSON list', 'Table', 'One item per line'] },
+    sample: { context: 'These are supplier emails.', task: 'Pull out every name, date, and price.', data: '[Paste the text here]', constraints: 'Only extract what is stated\nUse null when a value is missing', format: 'JSON list with name, date, and price' } });
+
+  var GROUPS = [
+    { id: 'core', short: 'Core', full: 'Core', ids: ['general', 'write', 'code', 'research', 'image'] },
+    { id: 'fin', short: 'Finance', full: 'Finance & Economics', ids: ['pfin', 'invest', 'corp', 'macro', 'tax', 'fintech'] },
+    { id: 'biz', short: 'Business', full: 'Business & Professional', ids: ['mkt', 'strat', 'legal', 'hr'] },
+    { id: 'cre', short: 'Creative', full: 'Creative & Entertainment', ids: ['story', 'persona', 'music', 'game'] },
+    { id: 'edu', short: 'Education', full: 'Education & Learning', ids: ['tutor', 'quiz', 'acad'] },
+    { id: 'prod', short: 'Productivity', full: 'Productivity & Data', ids: ['summ', 'trans', 'fmtc', 'extr'] }
+  ];
+
+  var BEHAVIORS = [
+    { id: 'ask',      label: 'Ask me questions first',   text: 'Before you start, ask me any questions you need to get this right.' },
+    { id: 'plan',     label: 'Outline the plan first',   text: 'Outline your approach in a few lines before giving the full output.' },
+    { id: 'small',    label: 'Small edits only',         text: 'When I ask for changes, edit only the part I name and leave everything else unchanged.' },
+    { id: 'alts',     label: 'Give alternatives',        text: 'Offer two or three different approaches and say which one you would pick.' },
+    { id: 'critique', label: 'Point out weaknesses',     text: 'Point out weaknesses or risks in this approach.' },
+    { id: 'why',      label: 'Explain the tradeoffs',    text: 'Explain the key tradeoffs behind your choices.' }
+  ];
+
+  var PROCESSES = {
+    dt: {
+      label: 'Design Thinking',
+      blurb: 'A flexible, human-centered approach to problem-solving. Understand people first, then generate and validate ideas through five iterative stages.',
+      pick: 'the problem is fuzzy and you need to understand users before choosing a solution.',
+      rule: 'Work through the stages in order and loop back when testing shows a gap.',
+      stages: [
+        ['Empathize', 'Who is this for, and what do they struggle with or need?'],
+        ['Define', 'State the core problem in one sentence.'],
+        ['Ideate', 'Generate several different solution ideas before picking one.'],
+        ['Prototype', 'Build a rough version that is quick to change.'],
+        ['Test', 'What will you check, and what result means it worked?']
+      ]
+    },
+    dd: {
+      label: 'Double Diamond',
+      blurb: 'A model from the British Design Council that alternates divergent and convergent thinking across four stages.',
+      pick: 'you want to widen the options and then narrow them, once for the problem and once for the solution.',
+      rule: 'Open up before you narrow down in each diamond, and finish each stage before moving on.',
+      stages: [
+        ['Discover', 'Explore the problem widely. What do you need to find out?'],
+        ['Define', 'Narrow down to a clear problem or brief.'],
+        ['Develop', 'Explore several possible solutions.'],
+        ['Deliver', 'Pick one, refine it, and finish it.']
+      ]
+    },
+    ucd: {
+      label: 'User-Centered Design',
+      blurb: 'Puts user needs, behavior, and context first at every stage of building a product.',
+      pick: 'real user needs and context have to drive every decision.',
+      rule: 'Tie every decision back to the user and repeat the cycle as you learn.',
+      stages: [
+        ['User research', 'Who are the users, and what is their context and behavior?'],
+        ['Ideation', 'Ideas that answer what the research found.'],
+        ['Validation', 'How will users confirm this works for them?'],
+        ['Continuous improvement', 'What gets revisited after the first version?']
+      ]
+    },
+    lean: {
+      label: 'Lean UX',
+      blurb: 'Built on lean startup ideas. Make a minimum viable product fast, run quick experiments, and keep documentation light.',
+      pick: 'you are early-stage with limited resources and need quick market validation.',
+      rule: 'Keep documentation minimal and prefer testing a rough version over perfecting it.',
+      stages: [
+        ['Assumptions', 'List what you are betting is true, written as hypotheses.'],
+        ['Build an MVP', 'The smallest version that can test the riskiest assumption.'],
+        ['Run an experiment', 'What will you measure, and what counts as a pass?'],
+        ['Learn and adjust', 'What would make you change direction?']
+      ]
+    },
+    agile: {
+      label: 'Agile UX',
+      blurb: 'Folds UX work into Agile development sprints for steady, iterative improvement and usability at speed.',
+      pick: 'you ship in sprints and design has to stay in step with engineering.',
+      rule: 'Keep each stage small enough to fit one sprint.',
+      stages: [
+        ['Plan the sprint', 'What is the smallest slice worth shipping this sprint?'],
+        ['Design ahead', 'What needs to be designed or researched before building starts?'],
+        ['Build and test', 'How is usability checked while building?'],
+        ['Review and refine', 'What carries into the next sprint?']
+      ]
+    },
+    eng: {
+      label: 'Engineering Design',
+      blurb: 'A systematic, iterative series of steps for solving complex technical problems.',
+      pick: 'you are solving a technical problem with measurable requirements.',
+      rule: 'Work through the stages in order and iterate when testing falls short of the requirements.',
+      stages: [
+        ['Define the problem', 'What exactly needs solving, and for whom?'],
+        ['Background research', 'What already exists, and what limits apply?'],
+        ['Specify requirements', 'Measurable targets the solution must meet.'],
+        ['Brainstorm solutions', 'Several approaches, with the tradeoffs of each.'],
+        ['Prototype', 'The simplest build that can be tested.'],
+        ['Test and improve', 'What is measured, and what changes if it falls short?']
+      ]
+    },
+    sys: {
+      label: 'Systems Design',
+      blurb: 'For large projects where many connected parts must work together. Defines architecture, modules, and interfaces while balancing competing requirements.',
+      pick: 'many components interact and the tradeoffs between them matter.',
+      rule: 'Settle the overall architecture first, then work inward, and state the tradeoffs you make.',
+      stages: [
+        ['Architecture', 'The overall structure and main parts of the system.'],
+        ['Modules', 'What each part is responsible for.'],
+        ['Interfaces', 'How the parts talk to each other and what they exchange.'],
+        ['Constraints and tradeoffs', 'Competing requirements and how to balance them.']
+      ]
+    },
+    water: {
+      label: 'Waterfall',
+      blurb: 'A linear approach where each phase is fully completed before the next begins. Still used where regulation, safety, or hardware manufacturing demand it.',
+      pick: 'requirements are fixed and changes late in the process are costly or risky.',
+      rule: 'Finish each phase fully before the next one begins and do not skip ahead.',
+      stages: [
+        ['Requirements', 'Everything the result must do, fixed up front.'],
+        ['Design', 'The complete design that meets those requirements.'],
+        ['Implementation', 'Build exactly what the design describes.'],
+        ['Testing', 'How the finished result is checked against the requirements.']
+      ]
+    }
+  };
+  var PROC_GROUPS = [
+    ['Product and UX', ['dt', 'dd', 'ucd', 'lean', 'agile']],
+    ['Engineering and systems', ['eng', 'sys']],
+    ['Traditional', ['water']]
+  ];
+
+  function procHTML() {
+    var h = '<div class="field"><div class="lbl">Design process</div><p class="hint">Optional. Pick a method and the prompt walks the AI through its stages. Click it again to remove it.</p>';
+    PROC_GROUPS.forEach(function (g) {
+      h += '<div class="pgroup"><span class="cap">' + esc(g[0]) + '</span><div class="pchips">' +
+        g[1].map(function (k) {
+          return '<button type="button" class="pchip" data-proc="' + k + '" aria-pressed="' + (state.proc === k) + '">' + esc(PROCESSES[k].label) + '</button>';
+        }).join('') + '</div></div>';
+    });
+    var p = PROCESSES[state.proc];
+    if (p) {
+      h += '<div class="pcard"><p>' + esc(p.blurb) + '</p><p class="pick"><b>Best when</b> ' + esc(p.pick) + '</p>';
+      h += '<div class="pstage"><label class="sl" for="p-focus">Run</label><select id="p-focus" data-focus>' +
+        '<option value="">All stages in order</option>' +
+        p.stages.map(function (s, i) {
+          return '<option value="' + i + '"' + (String(state.focus) === String(i) ? ' selected' : '') + '>Only ' + esc(s[0]) + '</option>';
+        }).join('') + '</select></div>';
+      p.stages.forEach(function (s, i) {
+        h += '<div class="pstage"><label class="sl" for="p-s' + i + '"><span>' + (i + 1) + '</span>' + esc(s[0]) + '</label>' +
+          '<p class="hint">' + esc(s[1]) + '</p>' +
+          '<textarea id="p-s' + i + '" data-ps="' + i + '" rows="2" placeholder="Optional: what you know or want from this stage"></textarea></div>';
+      });
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function procPart() {
+    if (state.mode !== 'code' || !state.proc || !PROCESSES[state.proc]) return null;
+    var p = PROCESSES[state.proc];
+    var note = function (i) { return String(state.ps[state.proc + '.' + i] || '').trim(); };
+    var fi = (state.focus === '' || state.focus == null) ? -1 : +state.focus;
+    var text;
+    if (fi >= 0 && p.stages[fi]) {
+      text = 'Use the ' + p.label + ' process, but work only on the ' + p.stages[fi][0] + ' stage for now.';
+      if (note(fi)) text += '\n' + note(fi);
+      text += '\nKeep the other stages in mind and do not start them yet.';
+    } else {
+      text = 'Use the ' + p.label + ' process. ' + p.rule + '\n' + p.stages.map(function (s, i) {
+        return (i + 1) + '. ' + s[0] + (note(i) ? ': ' + note(i).replace(/\n+/g, ' ') : '');
+      }).join('\n');
+    }
+    return { id: 'process', label: 'Process', text: text };
+  }
+
+  /* ---------- state ---------- */
+  var DRAFT = 'promptmaker.draft.v1';
+  var SAVED = 'promptmaker.saved.v1';
+  var state = { mode: 'code', style: 'sections', f: {}, b: {}, proc: '', ps: {}, focus: '' };
+  var exampleOn = false;
+  var presets = [];
+  var lastByGroup = {};
+
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage unavailable */ } }
+
+  function def(id) {
+    var base = FIELDS[id];
+    var o = (MODES[state.mode].over || {})[id];
+    return o ? Object.assign({}, base, o) : base;
+  }
+  function filled(id) { return String(state.f[id] || '').trim().length > 0; }
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+
+  /* ---------- build the prompt ---------- */
+  function build() {
+    var core = buildCore();
+    var m = MODES[state.mode];
+    var note = (m.note && state.b.note !== false) ? m.note : '';
+    if (!note || !core) return core;
+    var add = state.style === 'xml' ? '<note>\n' + note + '\n</note>' : state.style === 'plain' ? note : '## Note\n' + note;
+    return core + '\n\n' + add;
+  }
+
+  function buildCore() {
+    var m = MODES[state.mode];
+    var parts = [];
+    m.fields.forEach(function (id) {
+      if (filled(id)) parts.push({ id: id, label: id === 'format' && m.over === undefined ? 'Output format' : def(id).label, text: String(state.f[id]).trim() });
+    });
+    var pp = procPart();
+    if (pp) {
+      var at = -1;
+      parts.forEach(function (p, i) { if (p.id === 'context' || p.id === 'task') at = i; });
+      parts.splice(at + 1, 0, pp);
+    }
+    var how = m.behaviors === false ? [] : BEHAVIORS.filter(function (b) { return state.b[b.id]; }).map(function (b) { return b.text; });
+    if (!parts.length && !how.length) return '';
+
+    if (state.style === 'xml') {
+      var tags = parts.map(function (p) { var t = slug(p.label); return '<' + t + '>\n' + p.text + '\n</' + t + '>'; });
+      if (how.length) tags.push('<how_to_work>\n' + how.map(function (t) { return '- ' + t; }).join('\n') + '\n</how_to_work>');
+      return tags.join('\n\n');
+    }
+    if (state.style === 'plain') {
+      var pl = parts.map(function (p) { return (p.id === 'context' || p.id === 'task') ? p.text : p.label + ': ' + p.text; });
+      if (how.length) pl.push(how.join(' '));
+      return pl.join('\n\n');
+    }
+    var sec = parts.map(function (p) { return '## ' + p.label + '\n' + p.text; });
+    if (how.length) sec.push('## How to work\n' + how.map(function (t) { return '- ' + t; }).join('\n'));
+    return sec.join('\n\n');
+  }
+
+  /* ---------- render ---------- */
+  function fieldHTML(id) {
+    var d = def(id);
+    var chips = (MODES[state.mode].chips || {})[id] || [];
+    var ctl = d.single
+      ? '<input type="text" id="f-' + id + '" data-id="' + id + '" placeholder="' + esc(d.ph) + '" autocomplete="off">'
+      : '<textarea id="f-' + id + '" data-id="' + id + '" rows="' + (d.rows || 3) + '" placeholder="' + esc(d.ph) + '"></textarea>';
+    var chipHTML = chips.length
+      ? '<div class="chips">' + chips.map(function (c) { return '<button type="button" class="chip" data-add="' + id + '" data-text="' + esc(c) + '">+ ' + esc(c) + '</button>'; }).join('') + '</div>'
+      : '';
+    return '<div class="field"><label class="lbl" for="f-' + id + '">' + esc(d.label) + '</label><p class="hint">' + esc(d.hint) + '</p>' + ctl + chipHTML + '</div>';
+  }
+
+  function renderModes() {
+    var cur = MODES[state.mode].group;
+    $('#modes').innerHTML = GROUPS.map(function (g) {
+      return '<button type="button" class="mode" data-group="' + g.id + '" title="' + esc(g.full) + '" aria-pressed="' + (g.id === cur) + '">' + esc(g.short) + '</button>';
+    }).join('');
+    var grp = GROUPS.filter(function (x) { return x.id === cur; })[0];
+    $('#cats').innerHTML = grp.ids.map(function (k) {
+      return '<button type="button" class="pchip" data-mode="' + k + '" aria-pressed="' + (k === state.mode) + '">' + esc(MODES[k].label) + '</button>';
+    }).join('');
+  }
+
+  function renderFields() {
+    var m = MODES[state.mode];
+    $('#fields').innerHTML = m.fields.map(function (id) {
+      return fieldHTML(id) + (id === 'task' && state.mode === 'code' ? procHTML() : '');
+    }).join('');
+    $$('#fields [data-id]').forEach(function (el) { el.value = state.f[el.getAttribute('data-id')] || ''; });
+    $$('#fields [data-ps]').forEach(function (el) { el.value = state.ps[state.proc + '.' + el.getAttribute('data-ps')] || ''; });
+    $('#togsect').hidden = m.behaviors === false;
+    var noteHTML = m.note
+      ? '<label class="tog"><input type="checkbox" data-b="note"' + (state.b.note !== false ? ' checked' : '') + '>' + esc(m.noteLabel || 'Add the safety note') + '</label>'
+      : '';
+    $('#togs').innerHTML = noteHTML + BEHAVIORS.map(function (b) {
+      return '<label class="tog"><input type="checkbox" data-b="' + b.id + '"' + (state.b[b.id] ? ' checked' : '') + '>' + esc(b.label) + '</label>';
+    }).join('');
+    $$('#styles button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-style') === state.style)); });
+    $('#note').hidden = !exampleOn;
+  }
+
+  function renderOut() {
+    var text = build();
+    var out = $('#out');
+    if (text) {
+      out.textContent = text;
+      out.className = '';
+    } else {
+      out.textContent = 'Your prompt will appear here as you fill in the fields on the left.';
+      out.className = 'empty';
+    }
+    var words = text ? text.trim().split(/\s+/).length : 0;
+    $('#counts').textContent = words + ' words · about ' + Math.ceil(text.length / 4) + ' tokens';
+
+    var slots = MODES[state.mode].slots;
+    var missing = [];
+    var segs = slots.map(function (s) {
+      var ok = s[1].some(filled);
+      if (!ok) missing.push(s[0].toLowerCase());
+      return '<i class="' + (ok ? 'on' : '') + '"></i>';
+    }).join('');
+    $('#segs').innerHTML = segs;
+    var n = slots.length - missing.length;
+    $('#mtxt').innerHTML = n + '/' + slots.length + (missing.length
+      ? '<span class="long"> · <span class="miss">add ' + esc(missing.join(', ')) + '</span></span>'
+      : '<span class="long"> · complete</span>');
+  }
+
+  function persist() { write(DRAFT, { mode: state.mode, style: state.style, f: state.f, b: state.b, proc: state.proc, ps: state.ps, focus: state.focus }); }
+  function update() { renderOut(); persist(); }
+  function renderAll() { renderModes(); renderFields(); renderOut(); renderSaves(); persist(); }
+
+  function loadSample(mode) {
+    var s = MODES[mode].sample;
+    state.f = Object.assign({}, s.f);
+    state.b = Object.assign({}, s.b);
+    state.proc = ''; state.ps = {}; state.focus = '';
+    exampleOn = true;
+  }
+  function leaveExample() { if (exampleOn) { exampleOn = false; $('#note').hidden = true; } }
+
+  /* ---------- saved prompts ---------- */
+  function renderSaves() {
+    var box = $('#saves');
+    box.innerHTML = presets.map(function (p, i) {
+      return '<span class="save"><button type="button" class="load" data-load="' + i + '">' + esc(p.name) + '<small>' + esc(MODES[p.mode] ? MODES[p.mode].label : '') + '</small></button>' +
+        '<button type="button" class="del" data-del="' + i + '" aria-label="Delete saved prompt ' + esc(p.name) + '">×</button></span>';
+    }).join('');
+    $('#saves-empty').hidden = presets.length > 0;
+  }
+
+  /* ---------- copy ---------- */
+  function copyPrompt(btn) {
+    var text = build();
+    if (!text) { $('#live').textContent = 'Nothing to copy yet'; return; }
+    var label = btn.textContent;
+    function done(msg) {
+      btn.textContent = msg;
+      $('#live').textContent = msg;
+      setTimeout(function () { btn.textContent = label; }, 1600);
+    }
+    function fallback() {
+      var r = document.createRange();
+      r.selectNodeContents($('#out'));
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      done('Selected, press Ctrl+C');
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, fallback);
+    } catch (e) { fallback(); }
+  }
+
+  /* ---------- events ---------- */
+  function pickMode(k) {
+    state.mode = k;
+    lastByGroup[MODES[k].group] = k;
+    if (exampleOn) loadSample(k);
+    renderAll();
+  }
+  $('#modes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-group]');
+    if (!b) return;
+    var id = b.getAttribute('data-group');
+    var g = GROUPS.filter(function (x) { return x.id === id; })[0];
+    pickMode(lastByGroup[id] || g.ids[0]);
+  });
+  $('#cats').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]');
+    if (b) pickMode(b.getAttribute('data-mode'));
+  });
+
+  $('#fields').addEventListener('input', function (e) {
+    var si = e.target.getAttribute('data-ps');
+    if (si !== null) {
+      state.ps[state.proc + '.' + si] = e.target.value;
+      leaveExample();
+      update();
+      return;
+    }
+    var id = e.target.getAttribute('data-id');
+    if (!id) return;
+    state.f[id] = e.target.value;
+    leaveExample();
+    update();
+  });
+
+  $('#fields').addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-focus')) {
+      state.focus = e.target.value;
+      leaveExample();
+      update();
+    }
+  });
+
+  $('#fields').addEventListener('click', function (e) {
+    var pc = e.target.closest('[data-proc]');
+    if (pc) {
+      var k = pc.getAttribute('data-proc');
+      state.proc = state.proc === k ? '' : k;
+      state.focus = '';
+      leaveExample();
+      renderFields();
+      renderOut();
+      persist();
+      return;
+    }
+    var c = e.target.closest('[data-add]');
+    if (!c) return;
+    var id = c.getAttribute('data-add');
+    var add = c.getAttribute('data-text');
+    var cur = String(state.f[id] || '');
+    var el = $('#f-' + id);
+    var single = !!def(id).single;
+    if (cur.indexOf(add) !== -1) return;
+    state.f[id] = cur.trim() ? cur.replace(/\s+$/, '') + (single ? ', ' : '\n') + add : add;
+    el.value = state.f[id];
+    leaveExample();
+    update();
+  });
+
+  $('#togs').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-b');
+    if (!id) return;
+    state.b[id] = e.target.checked;
+    leaveExample();
+    update();
+  });
+
+  $('#styles').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-style]');
+    if (!b) return;
+    state.style = b.getAttribute('data-style');
+    $$('#styles button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    update();
+  });
+
+  $('#btn-example').addEventListener('click', function () { loadSample(state.mode); renderAll(); });
+  $('#btn-clear').addEventListener('click', function () { state.f = {}; state.b = {}; state.proc = ''; state.ps = {}; state.focus = ''; exampleOn = false; renderAll(); });
+
+  $$('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { copyPrompt(b); }); });
+
+  function savePreset() {
+    var input = $('#save-name');
+    var name = input.value.trim() || (MODES[state.mode].label + ' ' + (presets.length + 1));
+    presets.push({ name: name, mode: state.mode, style: state.style, f: Object.assign({}, state.f), b: Object.assign({}, state.b), proc: state.proc, ps: Object.assign({}, state.ps), focus: state.focus });
+    write(SAVED, presets);
+    input.value = '';
+    renderSaves();
+  }
+  $('#btn-save').addEventListener('click', savePreset);
+  $('#save-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); savePreset(); } });
+
+  $('#saves').addEventListener('click', function (e) {
+    var l = e.target.closest('[data-load]');
+    var d = e.target.closest('[data-del]');
+    if (l) {
+      var p = presets[+l.getAttribute('data-load')];
+      if (!p || !MODES[p.mode]) return;
+      state.mode = p.mode;
+      state.style = p.style || 'sections';
+      state.f = Object.assign({}, p.f);
+      state.b = Object.assign({}, p.b);
+      state.proc = PROCESSES[p.proc] ? p.proc : '';
+      state.ps = Object.assign({}, p.ps);
+      state.focus = p.focus == null ? '' : p.focus;
+      exampleOn = false;
+      renderAll();
+    } else if (d) {
+      presets.splice(+d.getAttribute('data-del'), 1);
+      write(SAVED, presets);
+      renderSaves();
+    }
+  });
+
+  /* ---------- start ---------- */
+  var draft = read(DRAFT);
+  var saved = read(SAVED);
+  if (Array.isArray(saved)) presets = saved.filter(function (p) { return p && MODES[p.mode]; });
+  if (draft && MODES[draft.mode]) {
+    state.mode = draft.mode;
+    state.style = draft.style || 'sections';
+    state.f = draft.f || {};
+    state.b = draft.b || {};
+    state.proc = PROCESSES[draft.proc] ? draft.proc : '';
+    state.ps = draft.ps || {};
+    state.focus = draft.focus == null ? '' : draft.focus;
+  } else {
+    loadSample('code');
+  }
+  renderAll();
+})();
+</script>
+
+</body></html>
