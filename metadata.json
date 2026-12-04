@@ -1,0 +1,8 @@
+{
+  "name": "XELIME — Specification Studio",
+  "description": "Integrated design, engineering, and prototyping workspace featuring project management, design foundation development, customizable design workflows, MIL-STD-inspired specification documents, technical requirements, component and material management, prototype development, testing and verification, and revision control.\n\nIncludes contextual AI design assistance, a design intelligence dashboard, engineering drawing sheets, reusable documentation templates, live multi-page document previews, and editable DOCX/PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
